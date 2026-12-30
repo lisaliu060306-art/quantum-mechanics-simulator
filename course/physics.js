@@ -66,9 +66,26 @@ function modes({ LJ, C, Cg, fr, Cc }) {
   const { E, V } = eigen(M); // eigenvalues are 1/w^2 in nH fF
   return E.map((x, i) => { const w = 1e12 / Math.sqrt(x), v = V[i].map((u, j) => u * k[j] / Math.sqrt(x) / Math.sqrt(1e-15)); return { f: w / (2 * PI) / 1e9, phi: Math.abs(v[0]) * Math.sqrt(hb / (2 * w)) / (hb / (2 * K.e)), kappa: (w * Cc * 1e-15) ** 2 * 50 * v[1] ** 2 / (2 * PI) / 1e6 }; }).sort((a, b) => b.phi - a.phi); // the qubit first
 }
+// The same model with a floating qubit: two islands (1 and 2) joined by the junction, neither one grounded.
+// CJ joins the islands, C1 and C2 go to ground, Cg joins island 1 to the resonator's open end. `half` picks a half-wave resonator.
+function floating({ LJ, CJ, C1, C2, Cg, fr, Cc, half }) {
+  const C = [[lineC(fr, half) + Cc + Cg, -Cg, 0], [-Cg, Cg + C1 + CJ, -CJ], [0, -CJ, CJ + C2]], k = 1 / LJ, Kx = [[1 / lineL(fr, half), 0, 0], [0, k, -k], [0, -k, k]];
+  return { C, Kx };
+}
+// Imaginary part of the admittance between the two islands, everything else left open, in millisiemens
+function floatAdmittance(p, f) {
+  const { C, Kx } = floating(p), w = 2 * PI * f * 1e9, A = C.map((r, i) => r.map((c, j) => w * c * 1e-15 - Kx[i][j] * 1e9 / w)), v = solve3(A, [0, 1, -1]);
+  return 1e3 / (v[1] - v[2]);
+}
+function solve3(A, b) { const d = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]), D = d(A); return [0, 1, 2].map(k => d(A.map((r, i) => r.map((v, j) => j === k ? b[i] : v))) / D); }
+function floatModes(p) {
+  const { C, Kx } = floating(p), c = eigen(C), R = C.map((_, i) => C.map((__, j) => c.V.reduce((s, v, n) => s + v[i] * v[j] / Math.sqrt(c.E[n]), 0))); // C^(-1/2)
+  const mm = (A, B) => A.map(a => B[0].map((_, j) => a.reduce((s, v, n) => s + v * B[n][j], 0))), { E, V } = eigen(mm(mm(R, Kx), R)), hb = K.h / (2 * PI);
+  return [1, 2].map(i => { const w = 1e12 * Math.sqrt(E[i]), v = R.map(r => r.reduce((s, x, n) => s + x * V[i][n], 0) / Math.sqrt(1e-15)); return { f: w / (2 * PI) / 1e9, phi: Math.abs(v[1] - v[2]) * Math.sqrt(hb / (2 * w)) / (hb / (2 * K.e)), kappa: (w * p.Cc * 1e-15) ** 2 * 50 * v[0] ** 2 / (2 * PI) / 1e6 }; }).sort((a, b) => b.phi - a.phi);
+}
 // Energy levels of the modes once the junction's cosine is put back, keeping `levels` states of the qubit and `m` of the resonator
 function blackBox(p, levels = 8, order = 10, m = 3) {
-  const [q, r] = modes(p), EJ = PHI0 ** 2 / (4 * PI * PI * p.LJ * 1e-9) / K.h / 1e9, d = levels * m, at = (i, j) => i * m + j;
+  const [q, r] = p.CJ ? floatModes(p) : modes(p), EJ = PHI0 ** 2 / (4 * PI * PI * p.LJ * 1e-9) / K.h / 1e9, d = levels * m, at = (i, j) => i * m + j;
   const mul = (A, B) => A.map(a => B[0].map((_, j) => a.reduce((s, v, n) => s + (v && v * B[n][j]), 0)));
   const X = arr0(d, () => 0), H = arr0(d, () => 0);
   for (let i = 0; i < levels; i++) for (let j = 0; j < m; j++) { const a = at(i, j); H[a][a] = q.f * i + r.f * j; if (i + 1 < levels) X[a][at(i + 1, j)] = X[at(i + 1, j)][a] = q.phi * Math.sqrt(i + 1); if (j + 1 < m) X[a][at(i, j + 1)] = X[at(i, j + 1)][a] = r.phi * Math.sqrt(j + 1); }
@@ -76,7 +93,7 @@ function blackBox(p, levels = 8, order = 10, m = 3) {
   for (let n = 4; n <= order; n += 2) { P = mul(P, X2); fact *= (n - 1) * n; const c = (n % 4 ? 1 : -1) * EJ / fact; for (let a = 0; a < d; a++) for (let b = 0; b < d; b++) H[a][b] += c * P[a][b]; }
   const { E, V } = eigen(H), level = (i, j) => { let best = 0; V.forEach((v, n) => { if (Math.abs(v[at(i, j)]) > Math.abs(V[best][at(i, j)])) best = n; }); return E[best]; }, g = level(0, 0), a = level(1, 0) - g;
   const out = { q, r, EJ, fq: a, anh: levels > 2 ? level(2, 0) - g - 2 * a : NaN };
-  if (m > 1) { const b = level(0, 1) - g; out.fr = b; out.chi = level(1, 1) - g - a - b; }
+  if (m > 1) { const b = level(0, 1) - g; out.fr = b; out.chi = level(1, 1) - g - a - b; if (m > 2) out.self = level(0, 2) - g - 2 * b; }
   return out;
 }
 const chi = (g, det, a) => g * g * a / (det * (det + a)); // det = fq - fr
@@ -133,4 +150,4 @@ function design(p) {
   return { IA, IB, fa: q.A.f, fb: q.B.f, aa: q.A.a, ab: q.B.a, rA: ejOf(IA) / q.EC1, rB: ejOf(IB) / q.EC2, g: q.g, det: q.A.f - q.B.f, split: r.Eh - r.El, ga, gb, kappa,
     shiftL: r.low - r.empty, shiftH: r.high - r.empty, TL: T(r.El, r.mixl), TH: T(r.Eh, r.mixh), len: quarter(p.fr), slope: (q.A.f - q.B.f) / Math.hypot(q.A.f - q.B.f, 2 * q.g) };
 }
-if (typeof module !== 'undefined') module.exports = { K, ecOf, ejOf, ljOf, icOf, lcFreq, lcVzpf, eigen, transmon, squid, pair, cpwZ, quarter, gRes, chi, purcell, t1Q, pairReadout, piPulse, design, lineC, lineL, admittance, modes, blackBox };
+if (typeof module !== 'undefined') module.exports = { K, ecOf, ejOf, ljOf, icOf, lcFreq, lcVzpf, eigen, transmon, squid, pair, cpwZ, quarter, gRes, chi, purcell, t1Q, pairReadout, piPulse, design, lineC, lineL, admittance, modes, floatAdmittance, floatModes, blackBox };

@@ -70,3 +70,12 @@ const OUTPUTS = [
   "3 levels: 154.0 MHz\n4 levels: 10.8 MHz\n6 levels: -217.0 MHz\n8 levels: -228.2 MHz\n10 levels: -229.1 MHz"
  ]
 ];
+// The same for the circuit lab.
+const LAB_OUT = [
+ "9 parts, 18 legs, each used once: True",
+ "4 GHz: Im Y = -1.838 millisiemens\n5 GHz: Im Y = -0.307 millisiemens\n6 GHz: Im Y = 0.935 millisiemens\n7 GHz: Im Y = 1.91 millisiemens",
+ "mode at 5.231 GHz, phase swing 0.3790, linewidth 0.0009 MHz\nmode at 6.855 GHz, phase swing 0.0222, linewidth 1.0007 MHz",
+ "qubit 5.036 GHz, resonator 6.855 GHz\nchi matrix, MHz:\n[[-2.05422e+02 -1.00800e+00]\n [-1.00800e+00  1.00000e-03]]",
+ "qubit      Q =   5985666, lifetime  182.101 us\nresonator  Q =      6851, lifetime    0.159 us",
+ "anharmonicity   205.42 MHz, goal   240 not yet\nshift             1.01 MHz, goal   1.5 not yet\nlinewidth         1.00 MHz, goal   1.5 not yet"
+];

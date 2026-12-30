@@ -2,7 +2,7 @@
 
 Interactive quantum mechanics that runs in your browser. One course and two simulators:
 
-- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: seventeen classes, a guide to research notebooks, and a studio where you design a dual-rail chip.
+- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: seventeen classes, a circuit lab, a guide to research notebooks, and a studio where you design a dual-rail chip.
 - **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
 - **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
@@ -12,7 +12,7 @@ Interactive quantum mechanics that runs in your browser. One course and two simu
 
 ## Run it
 
-Use the [live page](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/), or keep your own copy: download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
+Use the [live page](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/), or keep your own copy: download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. The course's Python cells need the live page, or a local server such as `python -m http.server`. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
 
 ## The course
 
@@ -24,10 +24,12 @@ It starts from school algebra. Each class has something to play with, a short ex
 2. **Building a qubit**: LC circuit, Josephson junction, transmon, tuning with flux
 3. **Connecting the parts**: coupling, microwave wires, readout
 4. **Making it work**: loss, control pulses, the dual-rail chip
-5. **From drawing to energy levels**: where to couple, ports and admittance, the black-box method
+5. **From drawing to energy levels**: where to couple, ports and admittance, the black-box method, and the circuit lab
 6. **On your own**: read a research notebook, then design a chip that meets nine targets
 
-Do the tasks in the [course notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/course.ipynb). The [chip notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/design-your-chip.ipynb) turns your design into a GDS layout file. The design comes from circuit formulas, so a field solver must check it before anyone makes it.
+The Python runs in your browser, so you can change it and see the result with nothing to install. Class 18, [From a circuit to a qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/#circuit), puts the whole design method in one lab and ends with a design challenge.
+
+If you prefer Colab, use the [course notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/course.ipynb). The [chip notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/design-your-chip.ipynb) turns your design into a GDS layout file. The design comes from circuit formulas, so a field solver must check it before anyone makes it.
 
 ## Quantum tunneling
 
@@ -111,3 +113,5 @@ docs/                   pictures for this page
 - Levine and colleagues, [Demonstrating a long-coherence dual-rail erasure qubit using tunable transmons](https://arxiv.org/abs/2307.08737) (2024)
 
 The "Capstone experiment" example uses measurements from a Physics 5CL group project.
+
+The course includes unmodified copies of [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (MPL-2.0) and [NumPy](https://numpy.org) 2.6.0 (BSD-3-Clause) in `course/python/`.

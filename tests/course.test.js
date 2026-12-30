@@ -2,8 +2,8 @@
 const test = require('node:test'), assert = require('node:assert'), vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
 // Load the course files the way the page does, sharing one global scope.
 const box = vm.createContext({ console });
-for (const f of ['physics', 'lessons', 'studio']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
-const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS, lcFreq, lineC, lineL, admittance, modes, blackBox })', box);
+for (const f of ['physics', 'lessons', 'studio', 'lab']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
+const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS, lcFreq, lineC, lineL, admittance, modes, blackBox, floatModes, floatAdmittance, LAB_START, LAB_ANSWER, LAB_GOALS })', box);
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `got ${a}, expected ${b}`);
 
 test('a transmon in the EJ >> EC limit follows sqrt(8 EJ EC) - EC', () => {
@@ -39,4 +39,13 @@ test('the admittance crosses zero at each mode, and its slope gives the phase sw
 test('the black-box method agrees with the exact transmon when the resonator is removed', () => {
   const b = X.blackBox({ LJ: 10, C: 85, Cg: 1e-4, fr: 7, Cc: 4 }, 14, 14, 2), t = X.transmon(163.4615 / 10, 19.3702 / 85);
   near(b.fq, t.f, 0.002); near(b.anh, t.a, 0.003);
+});
+test('a floating qubit gives the levels of an independent NumPy calculation', () => {
+  const p = { LJ: 12, CJ: 125, C1: 75, C2: 75, Cg: 20, fr: 6.25, Cc: 5, half: false }, b = X.blackBox(p, 10, 12, 5);
+  near(b.fq, 3.43506, 1e-3); near(b.fr, 6.08518, 1e-3); near(b.anh * 1000, -125.857, 0.3); near(b.chi * 1000, -0.32604, 0.003); near(b.r.kappa, 0.6887, 0.002);
+  for (const m of X.floatModes(p)) near(X.floatAdmittance(p, m.f), 0, 1e-6);
+});
+test('the circuit lab starts with no goal met, and its answer meets all three', () => {
+  const met = p => X.LAB_GOALS.filter(g => Math.abs(g[3](X.blackBox(p, 8, 10, 3)) / g[2] - 1) < 0.05).length;
+  assert.equal(met(X.LAB_START), 0); assert.equal(met({ ...X.LAB_START, ...X.LAB_ANSWER }), 3);
 });

@@ -68,6 +68,12 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;bord
 dl.words{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0 28px;margin:20px 0 0}dl.words dt,dl.words dd{padding:12px 0;border-bottom:1px solid var(--line);margin:0}dl.words dt{font:15px ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:860px){.hero .in,.plan,.lab,.code,.studio{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl.words{grid-template-columns:minmax(0,1fr)}dl.words dt{border:0;padding-bottom:0}.t{grid-template-columns:22px minmax(0,1fr)}.t .v{grid-column:2;text-align:left}}
+.cell textarea{display:block;margin:0;padding:18px 20px;background:var(--deep);border:1px solid var(--line);border-radius:12px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;overflow-y:hidden;resize:none}.cell .row{margin:12px 0}.cell .out{border-left:3px solid var(--line);border-radius:0 12px 12px 0}.cell .out.bad{border-color:var(--red)}
+.pycell{margin-top:44px}.pycell .cell{margin-top:16px;max-width:900px}
+.mc{border:0;padding:0;margin:36px 0 0}.mc legend{font-size:18px;padding:0;margin-bottom:12px;max-width:42em}.mc button{margin:0 8px 8px 0;text-align:left;height:auto;padding:10px 18px}.mc p{margin:4px 0 0;min-height:1.6em;color:var(--mute)}.mc p b{color:var(--ink)}
+.wires{display:grid;gap:8px;align-content:start}.wire{text-align:left;border-radius:10px;padding:10px 14px;height:auto}.wire code{white-space:pre-wrap;font-size:14px}
+.chi{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;max-width:560px;align-items:center}.chi b{font-weight:400;font-size:14px;color:var(--mute);text-align:center}.chi b:nth-child(4),.chi b:nth-child(7){text-align:right;padding-right:8px}.chi i{font:400 clamp(24px,3vw,38px)/1 "Instrument Serif",Georgia,serif;text-align:center;padding:24px 4px;background:var(--field);border-radius:8px}
+[data-sch]{overflow-x:auto}[data-sch] svg{min-width:640px}
 </style></head><body>
 <nav class="top" aria-label="Simulators"><a href="../index.html">Quantum mechanics simulator</a><a href="../course/index.html" aria-current=page>Course</a><a href="../tunneling/index.html">Tunneling</a><a href="../dual-rail/index.html">Dual-rail qubit</a></nav>
 <main id="page"></main>
@@ -75,5 +81,7 @@ dl.words{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0 2
 <script src="lessons.js"></script>
 <script src="outputs.js"></script>
 <script src="studio.js"></script>
+<script src="python.js"></script>
+<script src="lab.js"></script>
 <script src="app.js"></script>
 </body></html>

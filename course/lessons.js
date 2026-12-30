@@ -72,7 +72,9 @@ print("amplitudes of 00, 01, 10, 11:", np.round(bell, 3))`,
   out: s => { const W = Math.hypot(s.O, s.d); return [['Highest chance of 1', pct(s.O ** 2 / W ** 2)], ['Time for a full flip', s.d ? 'never complete' : f1(500 / s.O) + ' ns'], ['Excited by heat', therm(s.f, s.T) < 1e-6 ? therm(s.f, s.T).toExponential(1) : pct(therm(s.f, s.T))]]; },
   chart: s => { const W = Math.hypot(s.O, s.d); return { x: [0, 200], y: [0, 1], xl: 'time, ns', yl: 'chance of 1', lines: [{ c: '--blue', n: 'chance of 1', p: arr(401, t => [t * 200, s.O ** 2 / W ** 2 * Math.sin(PI * W * t * 0.2) ** 2]) }] }; },
   note: 'Drive strength is the Rabi frequency: 10 MHz means ten full swings per microsecond.',
-  code: `from scipy.linalg import expm
+  code: `def expm(M):                             # e to the power -iHt, when M = -iHt
+    E, V = np.linalg.eigh(1j*M)
+    return V @ np.diag(np.exp(-1j*E)) @ V.conj().T
 
 rabi, detuning = 10e-3, 0.0              # GHz, so time is in ns
 Hd = 2*np.pi * np.array([[0, rabi/2], [rabi/2, detuning]])
@@ -83,7 +85,7 @@ for t in [0, 25, 50]:
 h, k = 6.626e-34, 1.381e-23
 print("heat excites a 5 GHz qubit at 20 mK with chance",
       f"{np.exp(-h*5e9/(k*0.02)):.1e}")`,
-  explain: '<code>expm(-1j*H*t)</code> is the exact answer when H does not change. Keep the units together: GHz with ns, or MHz with µs.',
+  explain: '<code>expm(-1j*H*t)</code> is the exact answer when H does not change. It splits the state into energy levels and turns each one’s phase. SciPy has a ready-made <code>expm</code>. Keep the units together: GHz with ns, or MHz with µs.',
   task: 'Set the detuning equal to the drive strength. What is the highest chance of 1 over 200 ns?',
   sol: `Hd = 2*np.pi * np.array([[0, rabi/2], [rabi/2, rabi]])
 best = max(abs((expm(-1j*Hd*t) @ zero)[1])**2 for t in np.linspace(0, 200, 401))
@@ -205,18 +207,21 @@ print("g =", round(g*1e3, 1), "MHz,  swap =", round(1/(4*g), 2), "ns")`,
   out: s => [['Impedance', f1(cpwZ(s.w, s.g)) + ' Ω'], ['Bounced back at a 50 Ω joint', pct(((cpwZ(s.w, s.g) - 50) / (cpwZ(s.w, s.g) + 50)) ** 2)], ['Resonator length', f2(quarter(s.f)) + ' mm']],
   chart: s => ({ x: [1, 20], y: [20, 100], xl: 'gap, µm', yl: 'impedance, Ω', lines: [{ c: '--mute', dash: 1, n: '50 Ω', p: [[1, 50], [20, 50]] }, { c: '--blue', n: 'this strip width', p: arr(80, t => [1 + 19 * t, cpwZ(s.w, 1 + 19 * t)]) }], at: s.g }),
   note: 'For thick silicon at low temperature and very thin metal. Real films add a little inductance and lower the frequency slightly.',
-  code: `from scipy.special import ellipk
+  code: `def mean(a, b):                          # average two ways until they meet
+    for _ in range(12):
+        a, b = (a + b)/2, np.sqrt(a*b)
+    return a
 
 def cpw_impedance(w, s, eps=11.45):      # silicon when cold
     k = w/(w + 2*s)
-    return 30*np.pi/np.sqrt((1+eps)/2) * ellipk(1-k**2)/ellipk(k**2)
+    return 30*np.pi/np.sqrt((1+eps)/2) * mean(1, np.sqrt(1-k**2))/mean(1, k)
 
 def quarter_wave(f, eps=11.45):          # f in GHz, length in mm
     return 299.792458/np.sqrt((1+eps)/2)/(4*f)
 
 print("10 um strip, 6 um gap:", round(cpw_impedance(10, 6), 1), "ohm")
 print("7 GHz resonator:", round(quarter_wave(7.0), 3), "mm")`,
-  explain: '<code>ellipk</code> is a special function for this geometry. SciPy wants k², not k, which is an easy mistake to make. The field lives half in silicon and half in vacuum, so the effective value is the average, (1 + 11.45)/2.',
+  explain: 'The fields of this shape need a special function called an elliptic integral. <code>mean</code> finds it by averaging. SciPy calls it <code>ellipk</code>, and wants k² where books write k. The field lives half in silicon and half in vacuum, so the effective value is the average, (1 + 11.45)/2.',
   task: 'Find the gap that gives 50 Ω with a 15 µm strip.',
   sol: `gaps = np.linspace(2, 20, 1801)
 print("gap:", round(gaps[np.argmin(abs(cpw_impedance(15, gaps) - 50))], 2), "um")`,

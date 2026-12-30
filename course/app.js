@@ -1,13 +1,13 @@
-{
+'use strict';
 const page = document.getElementById('page'), $ = id => document.getElementById(id), KEY = 'qchip-course-v1';
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let saved = { right: {}, design: { ...START_DESIGN } };
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) saved = { right: o.right || {}, design: { ...START_DESIGN, ...o.design } }; } catch { /* a private window: progress lasts until the page closes */ }
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) saved = { right: o.right || {}, design: { ...START_DESIGN, ...o.design }, lab: o.lab, code: o.code }; } catch { /* a private window: progress lasts until the page closes */ }
 const sub = t => esc(t).replace(/([EI])_([JCc])/g, '$1<sub>$2</sub>');
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* same */ } };
 const score = i => LESSONS[i].quiz.filter((_, k) => saved.right[`${i}-${k}`]).length;
 const NB = 'https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/';
-const EXTRA = [['read', 'Read any research notebook'], ['studio', 'Design your own chip']];
+const EXTRA = [['circuit', 'From a circuit to a qubit'], ['read', 'Read any research notebook'], ['studio', 'Design your own chip']];
 
 // ---- charts ----
 const W0 = el => el.clientWidth || 600;
@@ -48,14 +48,14 @@ function home() {
   const [href] = go(next < 0 ? LESSONS.length : next);
   page.innerHTML = `<header class="hero"><div class="in"><div><h1>Design a quantum chip, starting from zero</h1><p>You need school algebra and nothing else. By the end you will have designed a dual-rail qubit, checked it against nine targets, and written its layout file yourself.</p><div class="row" style="margin-top:24px"><a class="btn main" href="${href}">${done ? 'Continue' : 'Start class 1'}</a><a class="btn" href="#studio">Open the design studio</a></div><p class="mute">${done} of ${all} questions answered. Your progress stays in this browser.</p></div><div>${chipSvg(GOOD_DESIGN, quarter(GOOD_DESIGN.fr))}</div></div></header>
 <section class="band"><h2>The classes</h2><div class="plan">${parts.map(p => `<div><h3>${p}</h3><ol>${LESSONS.map((l, i) => l.part === p ? `<li><a href="#class-${i + 1}"><span>${i + 1}</span><span>${l.title}</span><span>${score(i) === l.quiz.length ? 'Done ✓' : score(i) ? `${score(i)} of ${l.quiz.length}` : ''}</span></a></li>` : '').join('')}</ol></div>`).join('')}<div><h3>On your own</h3><ol>${EXTRA.map(([h, t], k) => `<li><a href="#${h}"><span>${LESSONS.length + 1 + k}</span><span>${t}</span><span></span></a></li>`).join('')}</ol></div></div></section>
-<section class="band tint"><h2>How to study</h2><div class="plan"><div><h3>In each class</h3><p>Read the idea. Move every control in the lab until nothing surprises you. Then run the code and do the task before you open the solution. The three questions tell you whether it stuck.</p></div><div><h3>The notebooks</h3><p><a href="${NB}course.ipynb">The course notebook</a> has every class’s code and an empty cell for each task. <a href="${NB}design-your-chip.ipynb">The chip notebook</a> turns your design into a layout file. Both open in Google Colab, with nothing to install.</p></div></div></section>`;
+<section class="band tint"><h2>How to study</h2><div class="plan"><div><h3>In each class</h3><p>Read the idea. Move every control in the lab until nothing surprises you. Then change the Python, run it on the page, and do the task before you open the solution. The three questions tell you whether it stuck.</p></div><div><h3>Also as notebooks</h3><p>You do not need them, because every class runs here. <a href="${NB}course.ipynb">The course notebook</a> has the same code, if you would rather work in Google Colab. <a href="${NB}design-your-chip.ipynb">The chip notebook</a> turns your design into a layout file. </p></div></div></section>`;
 }
 function lesson(i) {
   const l = LESSONS[i], S = Object.fromEntries(l.controls.map(c => [c[0], c[5]]));
   page.innerHTML = `<section class="band idea"><p class="mute" style="margin:0 0 12px"><a href="#start">All classes</a> · Class ${i + 1} of ${LESSONS.length + EXTRA.length}</p><h1>${l.title}</h1><p>${l.goal}</p></section>
 <section class="band tint"><h2>Try it</h2><div class="lab"><div><svg id="ch" role="img" aria-label="${l.title}"></svg><div class="legend" id="lg"></div><dl class="nums" id="out"></dl><p class="mute">${l.note}</p></div><div class="ctl" id="ct">${l.controls.map(([id, n, a, b, st]) => `<label for="k-${id}"><span>${n}</span><output id="o-${id}"></output><input type="range" id="k-${id}" min="${a}" max="${b}" step="${st}" value="${S[id]}"></label>`).join('')}</div></div></section>
 <section class="band idea"><h2>The idea</h2>${l.idea.map(p => `<p>${p}</p>`).join('')}</section>
-<section class="band tint"><h2>In Python</h2><div class="code"><div><pre><code>${esc(l.code)}</code></pre><p class="mute">Prints</p><pre><code>${esc(OUTPUTS[i][0])}</code></pre></div><div><h3>How it works</h3><p>${l.explain}</p><h3 style="margin-top:28px">Your turn</h3><p>${l.task}</p><p><a href="${NB}course.ipynb">Open the course notebook</a></p><details><summary>Show a solution</summary><pre><code>${esc(l.sol)}</code></pre><p class="mute">Prints</p><pre><code>${esc(OUTPUTS[i][1])}</code></pre></details></div></div></section>
+<section class="band tint"><h2>In Python</h2><p>Change anything and press Run. Shift + Enter works too.</p><div class="code"><div>${cellHtml({ key: 'c' + (i + 1), space: 'course', before: LESSONS.slice(0, i).map((m, k) => ['c' + (k + 1), m.code]), code: l.code, out: OUTPUTS[i][0], label: 'Python for this class' })}</div><div><h3>How it works</h3><p>${l.explain}</p></div></div><h3 style="margin-top:44px">Your turn</h3><p>${l.task}</p><div class="code" style="margin-top:14px"><div>${cellHtml({ key: 't' + (i + 1), space: 'course', before: LESSONS.slice(0, i + 1).map((m, k) => ['c' + (k + 1), m.code]), code: '# your code here\n\n\n', label: 'Your answer to the task' })}</div><details><summary>Show a solution</summary><pre><code>${esc(l.sol)}</code></pre><p class="mute">Prints</p><pre><code>${esc(OUTPUTS[i][1])}</code></pre></details></div></section>
 <section class="band"><h2>Check yourself</h2><div id="qs">${l.quiz.map(([q], k) => `<div class="q"><p><label for="q${k}" style="display:inline;font-size:inherit">${sub(q)}</label></p><form data-k="${k}"><input type="text" inputmode="decimal" id="q${k}" placeholder="a number" autocomplete="off"><button>Check</button><output id="a${k}"></output></form></div>`).join('')}</div>${foot(i)}</section>`;
   let hover; const el = $('ch');
   redraw = () => { const c = l.chart(S); draw(el, c, hover); $('lg').innerHTML = legend(c); };
@@ -65,11 +65,11 @@ function lesson(i) {
   const tell = (k, ok, v) => { $('a' + k).innerHTML = ok ? `<b>Right.</b> ${sub(l.quiz[k][3])}` : Number.isFinite(v) ? '<b>Not yet.</b> Go back to the idea above and try again.' : 'Type a number, such as 0.25.'; };
   l.quiz.forEach((_, k) => { if (saved.right[`${i}-${k}`]) { $('q' + k).value = saved.right[`${i}-${k}`]; tell(k, true); } });
   $('qs').addEventListener('submit', e => { e.preventDefault(); const k = +e.target.dataset.k, t = $('q' + k).value.trim().replace('−', '-').replace(/(\d),(?=\d{3}\b)/g, '$1').replace(',', '.'), v = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? +t : NaN, ok = Math.abs(v - l.quiz[k][1]()) <= l.quiz[k][2] + 1e-9; if (ok) { saved.right[`${i}-${k}`] = $('q' + k).value.trim(); keep(); } tell(k, ok, v); });
-  sync();
+  wireCells(page); sync();
 }
 const WORDS = [['import qutip as qt', 'Loads QuTiP, the usual library for quantum simulation. After that, everything from it starts with <code>qt.</code>'], ['qt.basis(3, 1)', 'A state with one photon, in a mode that keeps three levels. Same as our <code>one</code>, with an extra level.'], ['qt.destroy(3)', 'The operator that removes a photon. Often called <code>a</code> or <code>b</code>.'], ['qt.tensor(A, B)', 'Joins two parts into one system. NumPy’s name for it is <code>np.kron</code>. The order matters, and it must be the same everywhere.'], ['a.dag() * a', 'Counts photons. <code>.dag()</code> is the conjugate transpose.'], ['a.dag() * b + a * b.dag()', 'A photon hops between two modes. Its size is the coupling g.'], ['H0, H1, H_drive', 'Hamiltonians. A list such as <code>[H0, [H1, pulse]]</code> means H1 is switched by the function or array <code>pulse</code>.'], ['c_ops', 'What the environment can do: usually <code>np.sqrt(1/T1) * a</code> for loss.'], ['qt.sesolve, qt.mesolve', 'Follow the state in time, without and with <code>c_ops</code>.'], ['e_ops, result.expect', 'What to record at each time, and where the recorded numbers end up.'], ['rf.Circuit, network.s, .z, .y', 'From scikit-rf. Wires parts together, then gives the answer seen from the ports as S, Z or Y.'], ['se2gmm(p=1)', 'Turns two ports into one that sees their difference and one that sees their average.'], ['VectorFitting', 'Fits a smooth formula to the network. Its poles are the resonances and their linewidths.'], ['black box, phi_zpf, chi_matrix', 'The method of class 17: modes, their phase swings across the junction, and how they shift each other.'], ['H.eigenstates()', 'Energy levels and their states. Differences between levels are the frequencies you would measure.'], ['chi, kappa, g, alpha, delta', 'Dispersive shift, linewidth, coupling, anharmonicity, detuning. Check whether each includes 2π.'], ['fidelity, leakage, erasure', 'How close to the target, how much left the qubit’s two states, and how often the photon was lost.']];
 function reading() {
-  const i = LESSONS.length;
+  const i = LESSONS.length + 1;
   page.innerHTML = `<section class="band idea"><p class="mute" style="margin:0 0 12px"><a href="#start">All classes</a> · Class ${i + 1} of ${i + 2}</p><h1>Read any research notebook</h1><p>Someone else’s notebook looks like a wall of code. It is nearly always the same five steps in the same order. Find them, and you can finish it.</p></section>
 <section class="band tint"><h2>The five steps</h2><div class="plan"><div><h3>1. Numbers</h3><p>A block of settings: frequencies, couplings, T<sub>1</sub>. Write down the unit of each one. Look for <code>2*np.pi</code>, because half of all mistakes live there.</p></div><div><h3>2. Building blocks</h3><p>States and operators for each part, joined with <code>tensor</code>. Work out how many levels each part keeps and what order the parts are in.</p></div><div><h3>3. The Hamiltonian</h3><p>Match each term to a picture: a level, a hop, or a drive. If you can say every term aloud, you understand the physics.</p></div><div><h3>4. The run</h3><p>A solver, a list of times and a starting state. Ask what is allowed to go wrong, which is usually in <code>c_ops</code>.</p></div><div><h3>5. The result</h3><p>A plot or a number. Before running the cell, say what you expect. If you are wrong, that is the part to learn.</p></div><div><h3>Then finish it</h3><p>Run all cells once, unchanged. Change one number at a time. Set every loss to zero and check that the answer becomes perfect. Only then fill in what is missing.</p></div></div></section>
 <section class="band"><h2>Words you will meet</h2><dl class="words">${WORDS.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl></section>
@@ -78,7 +78,7 @@ function reading() {
 }
 let build = null;
 function studio() {
-  const i = LESSONS.length + 1, P = saved.design;
+  const i = LESSONS.length + 2, P = saved.design;
   page.innerHTML = `<section class="band idea"><p class="mute" style="margin:0 0 12px"><a href="#start">All classes</a> · Class ${i + 1} of ${i + 1}</p><h1>Design your own chip</h1><p>This dual-rail chip fails some of its targets. Change it until all nine pass. Each target says what to change and which class explains it.</p></section>
 <section class="band tint"><div class="studio" style="margin-top:0"><div><div id="lay"></div><p class="mute">A sketch to show how the parts connect. The resonator is folded to its true length. The size of the islands is only a guide, because their capacitance has to come from a field solver.</p><h2 id="tot" style="margin-top:36px" aria-live="polite"></h2><div id="tg" style="margin-top:12px"></div></div>
 <div class="ctl">${KNOBS.map(([id, n, a, b, st]) => `<label for="d-${id}"><span>${n}</span><output id="do-${id}"></output><input type="range" id="d-${id}" min="${a}" max="${b}" step="${st}"></label>`).join('')}<div class="row"><button id="reset">Start over</button><button id="good">Show one that works</button></div></div></div></section>
@@ -108,10 +108,9 @@ function studio() {
   sync();
 }
 function route(first) {
-  const h = location.hash.slice(1), m = /^class-(\d+)$/.exec(h), n = m ? +m[1] : 0; redraw = () => {};
-  if (n >= 1 && n <= LESSONS.length) lesson(n - 1); else if (h === 'read' || n === LESSONS.length + 1) reading(); else if (h === 'studio' || n === LESSONS.length + 2) studio(); else home();
+  const h = location.hash.slice(1), m = /^class-(\d+)$/.exec(h), n = m ? +m[1] : 0; redraw = () => {}; page.oninput = null;
+  if (n >= 1 && n <= LESSONS.length) lesson(n - 1); else if (h === 'circuit' || n === LESSONS.length + 1) circuitLab(); else if (h === 'read' || n === LESSONS.length + 2) reading(); else if (h === 'studio' || n === LESSONS.length + 3) studio(); else home();
   document.title = (page.querySelector('h1').textContent) + (h && h !== 'start' ? ' · Quantum chip course' : ''); if (first !== true) scrollTo(0, 0);
 }
 addEventListener('hashchange', route); route(true);
 let wide = document.body.clientWidth; new ResizeObserver(() => { if (document.body.clientWidth !== wide) { wide = document.body.clientWidth; redraw(); } }).observe(document.body);
-}
