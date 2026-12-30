@@ -2,11 +2,13 @@
 
 Interactive quantum mechanics that runs in your browser. The first simulator is **quantum tunneling**: shape a barrier, send an electron at it, and watch the wave split.
 
+**[Open the live simulator](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/)**
+
 ![An electron wave packet, drawn as a corkscrew coloured by phase, hits a barrier and part of it passes through](docs/tunneling.gif)
 
 ## Run it
 
-Download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
+Use the [live page](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/), or keep your own copy: download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
 
 ## What you can do
 
