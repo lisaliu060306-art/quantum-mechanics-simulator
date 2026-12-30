@@ -2,7 +2,7 @@
 
 Interactive quantum mechanics that runs in your browser. One course and two simulators:
 
-- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: fourteen classes, a guide to research notebooks, and a studio where you design a dual-rail chip.
+- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: seventeen classes, a guide to research notebooks, and a studio where you design a dual-rail chip.
 - **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
 - **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
@@ -24,7 +24,8 @@ It starts from school algebra. Each class has something to play with, a short ex
 2. **Building a qubit**: LC circuit, Josephson junction, transmon, tuning with flux
 3. **Connecting the parts**: coupling, microwave wires, readout
 4. **Making it work**: loss, control pulses, the dual-rail chip
-5. **On your own**: read a research notebook, then design a chip that meets nine targets
+5. **From drawing to energy levels**: where to couple, ports and admittance, the black-box method
+6. **On your own**: read a research notebook, then design a chip that meets nine targets
 
 Do the tasks in the [course notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/course.ipynb). The [chip notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/design-your-chip.ipynb) turns your design into a GDS layout file. The design comes from circuit formulas, so a field solver must check it before anyone makes it.
 
@@ -70,6 +71,7 @@ Set any focal length or curvature, choose a dome, cylinder or flat plate, pick t
 | Erasure check | Exact average over all starting states |
 | Transmon levels | Charge-basis matrix, solved exactly |
 | Coupled transmons | Full capacitance matrix, then the levels of both rails and the resonator together |
+| Black-box model | Normal modes of the circuit, then the junction's cosine diagonalized in those modes |
 | Microwave line | Conformal mapping for a coplanar waveguide |
 | Whole beam | Gaussian beam integrated over the gap under the lens |
 
@@ -104,6 +106,7 @@ docs/                   pictures for this page
 - Zhu, Yu, Hawley and Roy, [Frustrated total internal reflection: a demonstration and review](https://doi.org/10.1119/1.14514), American Journal of Physics 54, 601 (1986)
 - [Beneath and beyond frustrated total reflection: a practical demonstration](https://arxiv.org/abs/2403.01938) (2024)
 - [Energy–speed relationship of quantum particles challenges Bohmian mechanics](https://doi.org/10.1038/s41586-025-09099-4), Nature 643, 67 (2025), and [a comment disputing it](https://arxiv.org/abs/2508.04756)
+- Nigg and colleagues, [Black-box superconducting circuit quantization](https://arxiv.org/abs/1204.0587) (2012)
 - Chou and colleagues, [A superconducting dual-rail cavity qubit with erasure-detected logical measurements](https://arxiv.org/abs/2307.03169) (2023)
 - Levine and colleagues, [Demonstrating a long-coherence dual-rail erasure qubit using tunable transmons](https://arxiv.org/abs/2307.08737) (2024)
 

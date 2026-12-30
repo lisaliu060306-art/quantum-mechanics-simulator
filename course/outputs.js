@@ -56,5 +56,17 @@ const OUTPUTS = [
  [
   "gap between the states: 174.6 MHz\nresonator, pair empty:  7.00536 GHz\nshift, lower state: -0.677 MHz\nshift, upper state: -0.682 MHz",
   "gap moves by 0.278 MHz for a 10.0 MHz mismatch"
+ ],
+ [
+  "quarter 4.29 mm, 357 fF, 1.45 nH\nhalf    8.58 mm, 714 fF, 0.72 nH",
+  "coupling drops to 0.707 of its value"
+ ],
+ [
+  "modes at [5.212 6.9  ] GHz",
+  "mode at [5.459]  plain LC: 5.459"
+ ],
+ [
+  "phase swings: [0.3981 0.0352]\nqubit 4.996 GHz, anharmonicity -228 MHz, shift -2.48 MHz",
+  "3 levels: 154.0 MHz\n4 levels: 10.8 MHz\n6 levels: -217.0 MHz\n8 levels: -228.2 MHz\n10 levels: -229.1 MHz"
  ]
 ];

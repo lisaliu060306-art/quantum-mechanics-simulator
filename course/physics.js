@@ -7,6 +7,8 @@ const EJ_NA = PHI0 / (2 * PI) / K.h * 1e-9 / 1e9; // EJ in GHz = EJ_NA * Ic in n
 const ecOf = C => EC_FF / C, ejOf = I => EJ_NA * I, ljOf = I => PHI0 / (2 * PI) / (I * 1e-9) * 1e9; // nH
 const icOf = R => PI * 180e-6 / (2 * R * 1e3) * 1e9; // Ambegaokar-Baratoff for aluminium, gap 180 microvolts, R in kilohm
 
+const arr0 = (n, f) => Array.from({ length: n }, () => Array.from({ length: n }, f));
+
 // LC circuit
 const lcFreq = (L, C) => 1 / (2 * PI * Math.sqrt(L * 1e-9 * C * 1e-15)) / 1e9;
 const lcVzpf = (L, C) => Math.sqrt(K.h * lcFreq(L, C) * 1e9 / (2 * C * 1e-15)) * 1e6; // microvolts
@@ -49,6 +51,34 @@ const cpwZ = (w, s) => { const k = w / (w + 2 * s); return 30 * PI / Math.sqrt(E
 const quarter = f => K.c / Math.sqrt(EPS) / (4 * f * 1e9) * 1e3; // mm
 // Transmon to quarter-wave resonator, through Cg, with total transmon capacitance C. GHz.
 const gRes = (Cg, C, n01, fr, Z = 50) => { const Cr = PI / (4 * 2 * PI * fr * 1e9 * Z), V = Math.sqrt(K.h * fr * 1e9 / (2 * Cr)); return 2 * K.e * n01 * Cg / C * V / K.h / 1e9; };
+// Quarter- or half-wave resonator seen as an LC circuit at its open end: capacitance in fF, inductance in nH
+const lineC = (f, half = false, Z = 50) => PI / ((half ? 2 : 4) * 2 * PI * f * 1e9 * Z) * 1e15;
+const lineL = (f, half = false, Z = 50) => 1e24 / ((2 * PI * f * 1e9) ** 2 * lineC(f, half, Z)); // nH, with C in fF
+// Black-box model of a grounded transmon (LJ, C), a quarter-wave resonator (fr) joined by Cg, and a 50 ohm feed line joined by Cc.
+// Imaginary part of the admittance across the junction, in millisiemens
+function admittance({ LJ, C, Cg, fr, Cc }, f) {
+  const w = 2 * PI * f * 1e9, Yr = w * (lineC(fr) + Cc) * 1e-15 - 1 / (w * lineL(fr) * 1e-9), Yg = w * Cg * 1e-15;
+  return (w * C * 1e-15 - 1 / (w * LJ * 1e-9) + Yg * Yr / (Yg + Yr)) * 1e3;
+}
+// The two modes of that circuit: frequency, phase swing across the junction, linewidth into the feed line in MHz
+function modes({ LJ, C, Cg, fr, Cc }) {
+  const k = [Math.sqrt(LJ), Math.sqrt(lineL(fr))], M = [[(C + Cg) * k[0] ** 2, -Cg * k[0] * k[1]], [-Cg * k[0] * k[1], (lineC(fr) + Cg + Cc) * k[1] ** 2]], hb = K.h / (2 * PI);
+  const { E, V } = eigen(M); // eigenvalues are 1/w^2 in nH fF
+  return E.map((x, i) => { const w = 1e12 / Math.sqrt(x), v = V[i].map((u, j) => u * k[j] / Math.sqrt(x) / Math.sqrt(1e-15)); return { f: w / (2 * PI) / 1e9, phi: Math.abs(v[0]) * Math.sqrt(hb / (2 * w)) / (hb / (2 * K.e)), kappa: (w * Cc * 1e-15) ** 2 * 50 * v[1] ** 2 / (2 * PI) / 1e6 }; }).sort((a, b) => b.phi - a.phi); // the qubit first
+}
+// Energy levels of the modes once the junction's cosine is put back, keeping `levels` states of the qubit and `m` of the resonator
+function blackBox(p, levels = 8, order = 10, m = 3) {
+  const [q, r] = modes(p), EJ = PHI0 ** 2 / (4 * PI * PI * p.LJ * 1e-9) / K.h / 1e9, d = levels * m, at = (i, j) => i * m + j;
+  const mul = (A, B) => A.map(a => B[0].map((_, j) => a.reduce((s, v, n) => s + (v && v * B[n][j]), 0)));
+  const X = arr0(d, () => 0), H = arr0(d, () => 0);
+  for (let i = 0; i < levels; i++) for (let j = 0; j < m; j++) { const a = at(i, j); H[a][a] = q.f * i + r.f * j; if (i + 1 < levels) X[a][at(i + 1, j)] = X[at(i + 1, j)][a] = q.phi * Math.sqrt(i + 1); if (j + 1 < m) X[a][at(i, j + 1)] = X[at(i, j + 1)][a] = r.phi * Math.sqrt(j + 1); }
+  const X2 = mul(X, X); let P = X2, fact = 2;
+  for (let n = 4; n <= order; n += 2) { P = mul(P, X2); fact *= (n - 1) * n; const c = (n % 4 ? 1 : -1) * EJ / fact; for (let a = 0; a < d; a++) for (let b = 0; b < d; b++) H[a][b] += c * P[a][b]; }
+  const { E, V } = eigen(H), level = (i, j) => { let best = 0; V.forEach((v, n) => { if (Math.abs(v[at(i, j)]) > Math.abs(V[best][at(i, j)])) best = n; }); return E[best]; }, g = level(0, 0), a = level(1, 0) - g;
+  const out = { q, r, EJ, fq: a, anh: levels > 2 ? level(2, 0) - g - 2 * a : NaN };
+  if (m > 1) { const b = level(0, 1) - g; out.fr = b; out.chi = level(1, 1) - g - a - b; }
+  return out;
+}
 const chi = (g, det, a) => g * g * a / (det * (det + a)); // det = fq - fr
 const purcell = (g, det, kappa) => (det / g) ** 2 / (2 * PI * kappa * 1e9) * 1e6; // microseconds, kappa in GHz
 const t1Q = (Q, f) => Q / (2 * PI * f * 1e9) * 1e6; // microseconds
@@ -103,4 +133,4 @@ function design(p) {
   return { IA, IB, fa: q.A.f, fb: q.B.f, aa: q.A.a, ab: q.B.a, rA: ejOf(IA) / q.EC1, rB: ejOf(IB) / q.EC2, g: q.g, det: q.A.f - q.B.f, split: r.Eh - r.El, ga, gb, kappa,
     shiftL: r.low - r.empty, shiftH: r.high - r.empty, TL: T(r.El, r.mixl), TH: T(r.Eh, r.mixh), len: quarter(p.fr), slope: (q.A.f - q.B.f) / Math.hypot(q.A.f - q.B.f, 2 * q.g) };
 }
-if (typeof module !== 'undefined') module.exports = { K, ecOf, ejOf, ljOf, icOf, lcFreq, lcVzpf, eigen, transmon, squid, pair, cpwZ, quarter, gRes, chi, purcell, t1Q, pairReadout, piPulse, design };
+if (typeof module !== 'undefined') module.exports = { K, ecOf, ejOf, ljOf, icOf, lcFreq, lcVzpf, eigen, transmon, squid, pair, cpwZ, quarter, gRes, chi, purcell, t1Q, pairReadout, piPulse, design, lineC, lineL, admittance, modes, blackBox };

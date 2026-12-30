@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), vm = require
 // Load the course files the way the page does, sharing one global scope.
 const box = vm.createContext({ console });
 for (const f of ['physics', 'lessons', 'studio']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
-const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS })', box);
+const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS, lcFreq, lineC, lineL, admittance, modes, blackBox })', box);
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `got ${a}, expected ${b}`);
 
 test('a transmon in the EJ >> EC limit follows sqrt(8 EJ EC) - EC', () => {
@@ -24,6 +24,19 @@ test('identical rails split by about twice their coupling, and give matched read
 });
 test('the folded resonator is drawn at its true length', () => { for (const L of [3.5, 4.172, 5.5]) near(X.meander(L).len, L * 1000, 1e-6); });
 test('every class has three questions with a finite answer', () => {
-  assert.equal(X.LESSONS.length, 14);
+  assert.equal(X.LESSONS.length, 17);
   for (const l of X.LESSONS) { assert.equal(l.quiz.length, 3); for (const q of l.quiz) assert.ok(Number.isFinite(+q[1]()), q[0]); }
+});
+test('a quarter-wave resonator and its LC circuit have the same frequency', () => near(X.lcFreq(X.lineL(7), X.lineC(7)), 7, 1e-9));
+test('the admittance crosses zero at each mode, and its slope gives the phase swing', () => {
+  const p = { LJ: 10, C: 85, Cg: 8, fr: 7, Cc: 4 };
+  for (const m of X.modes(p)) {
+    near(X.admittance(p, m.f), 0, 1e-6);
+    const d = 1e-6, slope = (X.admittance(p, m.f + d) - X.admittance(p, m.f - d)) * 1e-3 / (2 * d * 2 * Math.PI * 1e9);
+    near(Math.sqrt(4 * Math.PI * 1.602176634e-19 ** 2 / 6.62607015e-34 * 2 / (2 * Math.PI * m.f * 1e9 * slope)) / m.phi, 1, 1e-4);
+  }
+});
+test('the black-box method agrees with the exact transmon when the resonator is removed', () => {
+  const b = X.blackBox({ LJ: 10, C: 85, Cg: 1e-4, fr: 7, Cc: 4 }, 14, 14, 2), t = X.transmon(163.4615 / 10, 19.3702 / 85);
+  near(b.fq, t.f, 0.002); near(b.anh, t.a, 0.003);
 });
