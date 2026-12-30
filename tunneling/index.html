@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Quantum tunneling lab</title>
+<meta name="claude:search" content="An interactive quantum tunneling simulator. Change the barrier height, width and particle energy and watch a complex electron wave packet split, drawn as a 3D corkscrew coloured by phase. A second part simulates laser light crossing the air gap between a prism and a lens (frustrated total internal reflection) with an adjustable lens, choice of glass and a place to compare your own measurements. Dark optics-lab look in plum, ivory and persimmon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&display=swap">
+<style>
+/* One fixed palette, a darkened optics lab: plum-black, ivory and persimmon, so the phase colours carry the light. */
+body{color-scheme:dark;--bg:#140d13;--deep:#0d080c;--panel:#23151f;--ink:#f6ede1;--mute:#c0adb0;--line:#4a3542;--blue:#9ad4d6;--red:#ff8257;--field:#1d1119;--on:#1a0d10;--r:#ff6a63;--g:#4fd07a;--v:#a795ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,6vw,88px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.tint{background:var(--panel);--bg:#23151f;--field:#33202c;--line:#614856}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.8vw,80px);max-width:11em}h2{font-size:clamp(36px,4.8vw,64px)}
+h3{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:.7em 0 0;max-width:66ch}.mute{color:var(--mute);font-size:14px}
+a{color:var(--red);text-underline-offset:3px;text-decoration-thickness:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+button.main{background:var(--red);border-color:var(--red);color:var(--on)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+canvas,svg{display:block;width:100%}
+.stage{position:relative;background:var(--deep)}
+.stage h1{position:absolute;left:max(4vw,16px,(100vw - 1240px)/2);right:16px;top:clamp(24px,4vw,52px);pointer-events:none}
+#wave{height:clamp(480px,76vh,760px);touch-action:pan-y;cursor:grab}
+.first{padding-top:24px}
+#note{min-height:3em;font-size:19px;line-height:1.45}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px 56px;margin-top:32px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.ctl{display:grid;gap:12px;align-content:start}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}label output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+#gap,#spot{border-radius:14px}
+#spot{height:300px;margin-top:12px}@media(min-width:861px){#spot{height:590px}}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 0}
+.nums dt{font-size:14px;color:var(--mute);line-height:1.3}.nums dd{margin:0;font:400 clamp(32px,4.4vw,58px)/1.1 "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums}
+#nNow{color:var(--red)}
+select,input[type=number],textarea{font:16px "Instrument Sans",system-ui,sans-serif;grid-column:1/-1;width:100%;min-height:44px;padding:8px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}textarea{resize:vertical}[hidden]{display:none!important}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+svg text{font:13px "Instrument Sans",system-ui,sans-serif;fill:var(--mute)}svg .ink{fill:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--mute);font-weight:600;line-height:1.25;vertical-align:bottom}
+ul{padding:0;list-style:none;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+@media(max-width:860px){.split,.half,ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){table{font-size:13px}th{font-size:13px}button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body>
+
+<header class="stage">
+<canvas id="wave" role="img" aria-label="Electron wave packet meeting a barrier"></canvas>
+<h1>Watch a wave cross a wall it cannot climb</h1>
+</header>
+<section class="band first">
+<div class="row" style="margin-top:8px">
+<button id="play" class="main">Pause</button><button id="again">Restart</button>
+<button id="view3" aria-pressed="true">Corkscrew</button><button id="view2" aria-pressed="false">Probability</button>
+<button id="one">Measure once</button><button id="many">Measure 100 times</button>
+</div>
+<p class="mute" id="tally" aria-live="polite"></p>
+<div class="row" id="presets" role="group" aria-label="Examples" style="margin-top:28px"></div>
+<p id="note" aria-live="polite"></p>
+<div class="split">
+<div>
+<dl class="nums"><div><dt>Past the barrier right now</dt><dd id="nNow"></dd></div><div><dt>Exact answer for this packet</dt><dd id="nPkt"></dd></div><div><dt>Exact answer at one energy</dt><dd id="nOne"></dd></div></dl>
+<h3 style="margin-top:28px">Transmission at every energy</h3>
+<svg id="tE" height="270" role="img" aria-label="Transmission probability against electron energy"></svg>
+<p class="mute">Shaded: the energies inside your packet. Move over the chart to read values. The dashed line is the e<sup>−2κw</sup> estimate, single barrier only.</p>
+</div>
+<div class="ctl" id="cE">
+<div class="row"><button id="single">One wall</button><button id="double">Two walls</button></div>
+</div>
+</div>
+</section>
+
+<section class="band tint">
+<h2>Light tunnels through gaps too</h2>
+<p>Past the critical angle, light should stay inside the prism. Bring a second piece of glass close and some of it crosses the gap anyway. The equation is the same as for the electron: gap thickness plays the wall width, and the evanescent wave plays the decaying wavefunction.</p>
+<div class="split">
+<div>
+<canvas id="gap" style="height:clamp(230px,34vw,360px);margin-top:4px" role="img" aria-label="Electric field crossing the gap"></canvas>
+<p class="mute">Electric field at one point on the prism face, s-polarized, drawn to scale.</p>
+<dl class="nums"><div><dt>Light that crosses here</dt><dd id="gT"></dd></div><div><dt>Penetration depth 1/κ</dt><dd id="gK"></dd></div><div><dt>Critical angle</dt><dd id="gC"></dd></div></dl>
+<div class="row" style="margin-top:20px"><button id="send" class="main">Run this gap as an electron barrier</button></div>
+<p class="mute" id="sendnote" aria-live="polite">Loads an electron barrier with the same κ × thickness, so its one-energy transmission matches the s-polarized gap exactly.</p>
+</div>
+<div class="ctl" id="cG">
+<div class="row" id="lasers" role="group" aria-label="Laser"></div>
+<div class="ctl" id="mats"></div>
+<div class="row" role="group" aria-label="Polarization" id="pol"></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<h2>Build your own lens</h2>
+<p>A curved lens touches at one place and lifts away, so only part of the beam is close enough to cross. Shape the lens and see how much of the whole beam gets through.</p>
+<div class="row" id="setups" role="group" aria-label="Example setups" style="margin-top:16px"></div>
+<p id="setnote" aria-live="polite"></p>
+<div class="half">
+<div class="ctl" id="cB">
+<h3>Lens</h3>
+<svg id="lens" height="250" role="img" aria-label="Side view of the lens on the prism with the laser beam"></svg>
+<div class="row" id="shape" role="group" aria-label="Lens shape"></div>
+<div id="curve" class="ctl">
+<div class="two"><label for="fn">Focal length, mm<input type="number" id="fn" min="1" step="any" inputmode="decimal"></label><label for="Rn">Curvature radius, mm<input type="number" id="Rn" min="5" max="10000" step="any" inputmode="decimal"></label></div>
+<label for="Rs"><span>Curved more to flatter</span><input type="range" id="Rs" min="0" max="1000" step="1"></label>
+</div>
+<div id="lensmat"></div>
+</div>
+<div><h3>Reflected beam</h3><canvas id="spot" role="img" aria-label="Simulated reflected beam"></canvas><p class="mute" id="spotnote"></p></div>
+</div>
+<div class="half">
+<div><h3>Transmitted ÷ reflected</h3><svg id="cmp" height="300" style="margin-top:12px" role="img" aria-label="Predicted and measured ratio by wavelength"></svg><p class="mute">Filled dots: the model. Rings: your measurements, if you add any.</p></div>
+<div>
+<h3>Compare with your own data</h3>
+<label for="data" style="margin-top:12px">One per line: wavelength in nm, ratio in %<textarea id="data" rows="4" placeholder="532, 1.4" spellcheck="false"></textarea></label>
+<div class="scroll"><table><thead><tr><th>Wavelength</th><th>Model</th><th>Measured</th><th>Measured ÷ model</th></tr></thead><tbody id="tab"></tbody></table></div>
+<p class="mute">Far above 1× often means a saturated reflected reading or stray light. Far below 1× often means dust in the gap, or tunneled light that missed the detector.</p>
+</div>
+</div>
+</section>
+
+<section class="band tint">
+<h2>Where to read next</h2>
+<ul>
+<li><h3><a href="https://doi.org/10.1119/1.14514">Frustrated total internal reflection: a demonstration and review</a></h3><p>Zhu, Yu, Hawley and Roy, 1986. A classic review, and the best companion to the gap above.</p></li>
+<li><h3><a href="https://arxiv.org/abs/2403.01938">Beneath and beyond frustrated total reflection</a></h3><p>2024. An undergraduate experiment that scans the angle and leaves the gap alone, which avoids having to control a gap of a few hundred nanometres.</p></li>
+<li><h3><a href="https://doi.org/10.1038/s41586-025-09099-4">Energy–speed relationship of quantum particles challenges Bohmian mechanics</a></h3><p>Nature, 2025. Asks how fast light moves where it is forbidden, using coupled waveguides. Read it with <a href="https://arxiv.org/abs/2508.04756">this rebuttal</a>.</p></li>
+</ul>
+<p class="mute" style="margin-top:28px">How it works: the electron solves the time-dependent Schrödinger equation on 2,048 points, one dimension, split-operator method. The light uses the exact three-layer solution, published glass data and a Gaussian beam. Focal length assumes a plano-convex lens in air, curved side against the prism. Water is taken as 1.333 at every wavelength. The capstone example uses numbers from a Physics 5CL report and slides.</p>
+</section>
+<script src="physics.js"></script>
+<script src="app.js"></script>
+</body></html>
