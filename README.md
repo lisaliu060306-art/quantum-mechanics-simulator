@@ -45,7 +45,7 @@ Change the energy, barrier height, width and packet length. The corkscrew shows 
 
 Light past the critical angle should stay in the glass, yet it crosses a thin gap by the same mathematics. Choose the wavelength, angle, glass and gap, then run that same gap as an electron barrier.
 
-![Electric field of red light crossing a 120 nm air gap between a prism and a lens](docs/air-gap.png)
+![A beam of red light reflecting inside a prism while part of it crosses a 120 nm air gap into a lens](docs/air-gap.png)
 
 ### Build your own lens
 

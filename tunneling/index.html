@@ -84,8 +84,8 @@ ul{padding:0;list-style:none;margin:28px 0 0;display:grid;grid-template-columns:
 <p>Past the critical angle, light should stay inside the prism. Bring a second piece of glass close and some of it crosses the gap anyway. The equation is the same as for the electron: gap thickness plays the wall width, and the evanescent wave plays the decaying wavefunction.</p>
 <div class="split">
 <div>
-<canvas id="gap" style="height:clamp(230px,34vw,360px);margin-top:4px" role="img" aria-label="Electric field crossing the gap"></canvas>
-<p class="mute">Electric field at one point on the prism face, s-polarized, drawn to scale.</p>
+<canvas id="gap" style="height:clamp(230px,34vw,360px);margin-top:4px" role="img" aria-label="A beam of light reflecting inside the prism while part of it crosses the gap"></canvas>
+<p class="mute">How bright the light is where it meets the prism face, averaged over time. s-polarized, with the gap and the wavelength to scale. The brightest patch is where the incoming and reflected light overlap.</p>
 <dl class="nums"><div><dt>Light that crosses here</dt><dd id="gT"></dd></div><div><dt>Penetration depth 1/κ</dt><dd id="gK"></dd></div><div><dt>Critical angle</dt><dd id="gC"></dd></div></dl>
 <div class="row" style="margin-top:20px"><button id="send" class="main">Run this gap as an electron barrier</button></div>
 <p class="mute" id="sendnote" aria-live="polite">Loads an electron barrier with the same κ × thickness, so its one-energy transmission matches the s-polarized gap exactly.</p>

@@ -214,17 +214,28 @@ function buildGap() { // field along the normal: start in the lens and carry the
   const inGap = z => { const u = d - z, c = k2 > 0 ? Math.cosh(kap * u) : Math.cos(kap * u), s = (k2 > 0 ? Math.sinh(kap * u) : Math.sin(kap * u)) / kap; return [c - s * pr, -s * pi, -k2 * s + c * pr, c * pi]; };
   const [fr, fi, gr, gi] = inGap(0), ar = (fr + gi / q) / 2, ai = (fi - gr / q) / 2, br = (fr - gi / q) / 2, bi = (fi + gr / q) / 2, m = ar * ar + ai * ai;
   const over = (r, i) => [(r * ar + i * ai) / m, (i * ar - r * ai) / m], B = over(br, bi);
-  gapField = { kx, at: z => { if (z < 0) { const c = Math.cos(q * z), s = Math.sin(q * z); return [c + B[0] * c + B[1] * s, s + B[1] * c - B[0] * s]; } if (z < d) { const [a, b] = inGap(z); return over(a, b); } return l2 > 0 ? over(Math.cos(ql * (z - d)), Math.sin(ql * (z - d))) : over(Math.exp(-ql * (z - d)), 0); } };
+  gapField = { kx, q, ql: l2 > 0 ? ql : 0, B, at: z => { if (z < 0) { const c = Math.cos(q * z), s = Math.sin(q * z); return [c + B[0] * c + B[1] * s, s + B[1] * c - B[0] * s]; } if (z < d) { const [a, b] = inGap(z); return over(a, b); } return l2 > 0 ? over(Math.cos(ql * (z - d)), Math.sin(ql * (z - d))) : over(Math.exp(-ql * (z - d)), 0); } };
 }
 const buf = document.createElement('canvas');
-function drawGap() {
-  const [g, W, H] = fit($('gap')), wide = 2000 + S.d, tall = wide * H / W, nx = 300, ny = Math.max(20, Math.round(nx * H / W)), z0 = -1000;
-  buf.width = nx; buf.height = ny; const c = buf.getContext('2d'), im = c.createImageData(nx, ny), P = im.data, hue = beamRGB(S.lam), f = Array.from({ length: nx }, (_, i) => gapField.at(z0 + (i + 0.5) / nx * wide));
+function drawGap() { // a narrow beam, averaged over time. Its strengths are the exact plane-wave ones; the soft edges only separate the three beams.
+  const [g, W, H] = fit($('gap')), wide = 2000 + S.d, tall = wide * H / W, nx = 420, ny = Math.max(20, Math.round(nx * H / W)), z0 = -1000, { q, kx, ql, B } = gapField, k = Math.hypot(q, kx), half = tall * 0.24 * q / k + 60;
+  buf.width = nx; buf.height = ny; const c = buf.getContext('2d'), im = c.createImageData(nx, ny), P = im.data, hue = beamRGB(S.lam), edge = u => Math.exp(-((u / half) ** 2)), bend = ql ? kx / ql : 0;
+  const cols = Array.from({ length: nx }, (_, i) => { const z = z0 + (i + 0.5) / nx * wide, f = gapField.at(z); return { z, cs: Math.cos(q * z), sn: Math.sin(q * z), m: Math.hypot(f[0], f[1]) }; });
   for (let j = 0, o = 0; j < ny; j++) {
-    const a = gapField.kx * -(j / ny) * tall - gapPhase, ca = Math.cos(a), sa = Math.sin(a);
-    for (let i = 0; i < nx; i++, o += 4) { const v = (f[i][0] * ca - f[i][1] * sa) / 2, t = Math.min(1, Math.abs(v)), to = v > 0 ? hue : C.inkA; for (let k = 0; k < 3; k++) P[o + k] = C.bg[k] + (to[k] - C.bg[k]) * t; P[o + 3] = 255; }
+    const y = (0.5 - (j + 0.5) / ny) * tall;
+    for (let i = 0; i < nx; i++, o += 4) {
+      const { z, cs, sn, m } = cols[i]; let e;
+      if (z < 0) { const u = edge((y * q - z * kx) / k), v = edge((y * q + z * kx) / k); e = Math.hypot(cs * u + (B[0] * cs + B[1] * sn) * v, sn * u + (B[1] * cs - B[0] * sn) * v); } else e = m * edge((y - Math.max(0, z - S.d) * bend) * q / k);
+      const t = Math.min(1, e / 1.5), w = Math.max(0, e / 2 - 0.62) * 1.3; for (let n = 0; n < 3; n++) { const v = C.bg[n] + (hue[n] - C.bg[n]) * t; P[o + n] = v + (C.inkA[n] - v) * w; } P[o + 3] = 255;
+    }
   }
   c.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(buf, 0, 0, W, H);
+  const px = W / wide, out = Math.hypot(B[0], B[1]), thru = gapField.at(S.d), lines = [[[-q, -kx], [0, 0], 1], [[0, 0], [-q, kx], out]]; if (ql) lines.push([[0, 0], [ql, kx], Math.hypot(...thru), S.d]);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 2.5; // arrowheads that move along each beam
+  lines.forEach(([p, r, amp, shift = 0]) => {
+    const dz = r[0] - p[0], dy = r[1] - p[1], l = Math.hypot(dz, dy), ux = dz / l, uy = -dy / l, reach = Math.min(H / 2 / Math.max(0.01, Math.abs(uy)), 1000 * px / Math.max(0.01, Math.abs(ux))), gap = 58, start = p[0] || p[1] ? -reach : 0;
+    for (let s = ((gapPhase * 9) % gap + gap) % gap; s < reach; s += gap) { const at = start + s, x = (shift - z0) * px + ux * at, y = H / 2 + uy * at, fade = Math.min(1, s / 30, (reach - s) / 30) * Math.min(1, amp * 1.1); g.strokeStyle = `rgba(${C.inkA},${0.9 * fade})`; g.beginPath(); g.moveTo(x - 8 * ux + 6 * uy, y - 8 * uy - 6 * ux); g.lineTo(x, y); g.lineTo(x - 8 * ux - 6 * uy, y - 8 * uy + 6 * ux); g.stroke(); }
+  });
   const a = -z0 / wide * W, b = (S.d - z0) / wide * W; g.strokeStyle = C.ink; g.lineWidth = 2; for (const x of [a, b]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   g.font = '600 14px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'center';
   const tag = (t, x, y) => { t = tr(t); const w = g.measureText(t).width + 14; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); g.fillStyle = `rgb(${C.bg})`; g.fillRect(x - w / 2, y - 16, w, 23); g.fillStyle = C.ink; g.fillText(t, x, y); };
