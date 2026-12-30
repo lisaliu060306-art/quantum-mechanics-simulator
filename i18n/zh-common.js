@@ -1,0 +1,31 @@
+'use strict';
+// Simplified Chinese. Shared by several pages, and the front page. How keys work is explained in i18n.js.
+(typeof I18N === 'undefined' ? require('./i18n.js') : I18N).add({
+  'Quantum mechanics simulator': '量子力学模拟器',
+  'Quantum mechanics you can push around': '亲手玩转量子力学',
+  'Design a quantum chip, starting from zero': '从零设计量子芯片',
+  'Nineteen classes and a design studio. Each class has something to play with, Python that runs on the page, and questions that check your answer.': '十九节课，外加一间设计工作室。每节课都有可以动手的实验、直接在网页上运行的 Python，以及会自动批改的练习题。',
+  'Tunneling': '量子隧穿',
+  'Send an electron or a beam of light at a wall it should not be able to cross, and see how much gets through.': '把一个电子或一束光射向一堵它本不该穿过的墙，看看有多少能过去。',
+  'Dual-rail qubit': '双轨量子比特',
+  'Share one photon between two rails to build a qubit whose most common error gives itself away.': '让一个光子由两条轨共享，做成一个量子比特。它最常见的错误会自己暴露出来。',
+  'Code and physics tests on GitHub': 'GitHub 上的代码与物理测试',
+  'Layout of a dual-rail chip with two islands, a folded resonator and a feed line': '双轨芯片的版图：两个岛、一条折叠的谐振腔和一条馈线',
+  'A wave packet drawn as a coloured corkscrew meeting a barrier': '画成彩色螺旋的波包遇到势垒',
+  'Two coils side by side, showing one photon moving between two rails': '两个并排的线圈，表示一个光子在两条轨之间移动',
+  'Next: {}': '下一课：{1}',
+  'Back: {}': '上一课：{1}',
+  '<b>Right.</b> {}': '<b>正确。</b>{1}',
+  '{#} million': '{1} 百万',
+  'Simulators': '模拟器',
+  'Course': '课程',
+  'Pause': '暂停',
+  'Restart': '重新开始',
+  'Examples': '示例',
+  'Where to read next': '延伸阅读',
+  'Play': '播放',
+  'Coupling g': '耦合强度 g',
+  'Prints': '输出',
+  'Check yourself': '自我检测',
+  'Fast erasure checks with matched readout': '采用匹配读出的快速擦除检查'
+});

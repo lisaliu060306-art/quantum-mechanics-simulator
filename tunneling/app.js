@@ -30,6 +30,7 @@ const CTL = { // id: [label, min, max, step, text, box]
   gn: ['Gap index', 1, 2, 0.01, v => v.toFixed(2), 'x-gm'],
   ln: ['Lens index', 1.2, 2.6, 0.01, v => v.toFixed(2), 'x-lm']};
 const S = { ...PRESETS[0][1], speed: 1, ...SETUPS[0][1], setup: 0, view: 3, yaw: 0.3, preset: 0 };
+const tr = I18N.tr; // for text drawn on a canvas
 const index = (m, n) => m === 'own' ? () => n : m === 'air' ? () => 1 : m === 'water' ? () => 1.333 : GLASS[m][1];
 let O; const optics = () => { O = { prism: index(S.pm, S.pn), gap: index(S.gm, S.gn), lens: index(S.lm, S.ln) }; };
 const power = () => index(S.lm, S.ln)(587.6) - 1; // a plano-convex lens in air: f = R / (n - 1)
@@ -155,20 +156,20 @@ function drawWave() {
     }
     g.strokeStyle = C.ink; g.lineWidth = 1.5; g.stroke(line);
     const y = P(0, S.E / top10)[1]; g.setLineDash([5, 5]); g.strokeStyle = C.red; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
-    g.fillStyle = C.red; g.textAlign = 'left'; g.fillText(`electron energy ${S.E.toFixed(2)} eV`, Math.max(16, W * 0.04, (W - 1240) / 2), y - 6);
+    g.fillStyle = C.red; g.textAlign = 'left'; g.fillText(tr(`electron energy ${S.E.toFixed(2)} eV`), Math.max(16, W * 0.04, (W - 1240) / 2), y - 6);
   }
   wall(true);
   if (dots.length) { g.fillStyle = C.red; g.globalAlpha = 0.75; for (const [x, u] of dots) { const [a, b] = three ? P(x, -1, 0.25 + u * 0.7) : [P(x, 0)[0], base + 8 + u * H * 0.07]; g.beginPath(); g.arc(a, b, dots.length > 1 ? 2.2 : 5, 0, 7); g.fill(); } g.globalAlpha = 1; }
   // labels
   g.fillStyle = C.blue; g.textAlign = 'center';
   const top = Math.min(P(0, h)[1], base) - 8, lx = three ? P(0, -1, 1)[0] : W / 2;
-  g.fillText(S.V >= 0 ? `barrier ${S.V.toFixed(1)} eV` : `pit ${S.V.toFixed(1)} eV`, lx, three ? P(0, -1, 1)[1] + 17 : Math.max(14, S.V < 0 ? base + 16 : top));
+  g.fillText(tr(S.V >= 0 ? `barrier ${S.V.toFixed(1)} eV` : `pit ${S.V.toFixed(1)} eV`), lx, three ? P(0, -1, 1)[1] + 17 : Math.max(14, S.V < 0 ? base + 16 : top));
   g.fillStyle = C.mute; g.textAlign = 'right'; const gut = Math.max(16, W * 0.04, (W - 1240) / 2);
-  g.fillText(`${pk.t.toFixed(1)} fs, ${2 * span} nm across`, W - gut, H - 14);
+  g.fillText(tr(`${pk.t.toFixed(1)} fs, ${2 * span} nm across`), W - gut, H - 14);
   // phase wheel
   g.lineWidth = 5; g.lineCap = 'butt';
   phase.forEach((c, i) => { g.strokeStyle = c; g.beginPath(); g.arc(gut + 13, H - 19, 11, -(i + 1.15) * Math.PI / 24, -i * Math.PI / 24); g.stroke(); });
-  g.fillStyle = C.mute; g.textAlign = 'left'; g.fillText(W < 600 ? 'phase' : 'colour = phase', gut + 32, H - 14);
+  g.fillStyle = C.mute; g.textAlign = 'left'; g.fillText(tr(W < 600 ? 'phase' : 'colour = phase'), gut + 32, H - 14);
 }
 let drag = null;
 $('wave').addEventListener('pointerdown', e => { drag = [e.clientX, S.yaw]; $('wave').setPointerCapture(e.pointerId); });
@@ -226,7 +227,7 @@ function drawGap() {
   c.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(buf, 0, 0, W, H);
   const a = -z0 / wide * W, b = (S.d - z0) / wide * W; g.strokeStyle = C.ink; g.lineWidth = 2; for (const x of [a, b]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   g.font = '600 14px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'center';
-  const tag = (t, x, y) => { const w = g.measureText(t).width + 14; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); g.fillStyle = `rgb(${C.bg})`; g.fillRect(x - w / 2, y - 16, w, 23); g.fillStyle = C.ink; g.fillText(t, x, y); };
+  const tag = (t, x, y) => { t = tr(t); const w = g.measureText(t).width + 14; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); g.fillStyle = `rgb(${C.bg})`; g.fillRect(x - w / 2, y - 16, w, 23); g.fillStyle = C.ink; g.fillText(t, x, y); };
   tag('Prism', a / 2, 26); tag(S.shape === 'flat' ? 'Plate' : 'Lens', (b + W) / 2, 26); tag(`${{ air: 'Air', water: 'Water', own: 'Gap' }[S.gm]}, ${S.d} nm`, (a + b) / 2, H - 14);
 }
 function drawSpot() {
@@ -241,9 +242,9 @@ function drawSpot() {
   if (S.shape !== 'flat' && zh < half * 0.7) {
   const bs = zh / half * W / 2; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(W / 2 - bs, H / 2 - bs, 2 * bs, 2 * bs);
   paint(W - z - 8, H - z - 8, z, z, zh); g.strokeRect(W - z - 8, H - z - 8, z, z);
-  g.fillStyle = '#fff'; g.font = '600 13px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(`${(2 * zh).toFixed(2)} mm close-up`, W - z - 8, H - z - 15);
+  g.fillStyle = '#fff'; g.font = '600 13px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(tr(`${(2 * zh).toFixed(2)} mm close-up`), W - z - 8, H - z - 15);
   }
-  g.fillStyle = '#fff'; g.font = '600 13px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(`${(2 * half).toFixed(1)} mm across`, 10, H - 12);
+  g.fillStyle = '#fff'; g.font = '600 13px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(tr(`${(2 * half).toFixed(1)} mm across`), 10, H - 12);
   const e2 = Math.exp(-2); let r = 0; if (T(0) > e2) { let hi = 100; for (let i = 0; i < 50; i++) { const m = (r + hi) / 2; T(m) > e2 ? r = m : hi = m; } }
   const what = S.shape === 'cyl' ? 'dark stripe' : 'dark spot';
   $('spotnote').textContent = S.deg < critical(O, S.lam) ? 'Below the critical angle light simply refracts across, so there is no tunneling here.' : gapWave(O, S.lam, S.deg).l2 <= 0 ? 'The lens index is too low to accept light at this angle, so everything reflects.' : S.shape === 'flat' ? `A uniform gap dims the whole beam evenly: ${pct(T(0))} crosses everywhere.` : r ? `The ${what} is ${(2 * r).toPrecision(2)} mm across, measured where 13.5% (1/e²) of the light crosses.` : 'No part of the gap is thin enough for 13.5% (1/e²) of the light to cross.';
@@ -318,7 +319,7 @@ const start = d => {
   optics();
   colours(); restart(); if (playing) while (pk.t < pk.tEnd * 0.3) pk.step();
   sync(); new ResizeObserver(redraw).observe(document.body);
-  document.fonts?.ready.then(redraw);
+  document.fonts?.ready.then(redraw); addEventListener('langchange', redraw);
   requestAnimationFrame(loop);
 };
 window.claude?.hot?.snapshot(() => ({ S }));

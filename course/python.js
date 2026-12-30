@@ -18,11 +18,13 @@ const CELLS = {}, PyRun = (() => {
 const escCell = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // key: a name for saving edits. space: cells in one space share their names. before: [[name, code]] to run first. out: what it prints when unchanged.
 function cellHtml({ key, space, before = [], code, out = '', label }) {
-  CELLS[key] = { space, before, code };
+  const en = code; code = I18N.py(en); CELLS[key] = { space, before, code, en };
   const mine = (saved.code || {})[key] ?? code;
   return `<div class="cell" data-cell="${key}"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${label}" rows="${mine.split('\n').length}">${escCell(mine)}</textarea><div class="row"><button class="main" data-do="run">Run</button><button data-do="reset"${mine === code ? ' hidden' : ''}>Undo my changes</button><span class="mute" aria-live="polite"></span></div><pre class="out"${out ? '' : ' hidden'}><code>${escCell(out)}</code></pre></div>`;
 }
 const HELP = [[/^NameError: name '(\w+)'/, m => `Python does not know “${m[1]}” yet. Check the spelling, or run the cell above first.`], [/^SyntaxError|^IndentationError/, () => 'Python could not read this line. Look for a missing bracket, comma, colon or quote, here or just above.'], [/^ZeroDivisionError/, () => 'Something divided by zero.'], [/^TypeError/, () => 'Two things of the wrong kind were combined, such as a number and a piece of text.']];
+// Switching language swaps the comments in cells that have not been edited.
+addEventListener('langchange', () => document.querySelectorAll('.cell[data-cell]').forEach(el => { const c = CELLS[el.dataset.cell], t = el.querySelector('textarea'), same = t.value === c.code; c.code = I18N.py(c.en); if (same) t.value = c.code; }));
 function wireCells(root) {
   const fit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
   root.querySelectorAll('.cell').forEach(el => {

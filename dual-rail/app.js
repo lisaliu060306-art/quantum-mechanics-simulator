@@ -111,8 +111,8 @@ function drawRails() {
   });
   const x = X(k); g.strokeStyle = C.red; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, ya - big - 8); g.lineTo(x, yb + big + 8); g.stroke();
   g.fillStyle = C.mute; g.font = '14px "Instrument Sans",system-ui,sans-serif'; g.textAlign = 'left';
-  if (on > 0.02) g.fillText(on >= 1 ? 'coupling on' : 'on', X(0) + 4, (ya + yb) / 2 + 4);
-  if (on < 0.9) g.fillText('coupling off', X(N * on) + 14, (ya + yb) / 2 + 4);
+  if (on > 0.02) g.fillText(I18N.tr(on >= 1 ? 'coupling on' : 'on'), X(0) + 4, (ya + yb) / 2 + 4);
+  if (on < 0.9) g.fillText(I18N.tr('coupling off'), X(N * on) + 14, (ya + yb) / 2 + 4);
 }
 function drawBall() {
   const [g, W, H] = fit($('ball')), R = Math.min(W, H) * 0.38, cx = W / 2, cy = H / 2, tilt = 0.32;
@@ -265,6 +265,6 @@ const colours = () => { C = { ink: col('--ink'), mute: col('--mute'), line: col(
 const redraw = () => { colours(); chartX(); chartC(); crowd(); dirty = true; };
 colours(); solve(); run(playing); sync(); let wide = 0;
 new ResizeObserver(() => { if (document.body.clientWidth !== wide) { wide = document.body.clientWidth; redraw(); } }).observe(document.body);
-document.fonts?.ready.then(() => { dirty = true; });
+document.fonts?.ready.then(() => { dirty = true; }); addEventListener('langchange', () => { dirty = true; });
 requestAnimationFrame(loop);
 }

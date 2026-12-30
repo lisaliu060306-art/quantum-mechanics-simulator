@@ -6,6 +6,8 @@ Interactive quantum mechanics that runs in your browser. One course and two simu
 - **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
 - **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
+Every page is in English and Mandarin (Simplified Chinese). Use the button at the top right to switch, or open the [Mandarin version | 中文版](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/?lang=zh) directly.
+
 **[Open the live simulator](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/)**
 
 ![An electron wave packet, drawn as a corkscrew coloured by phase, hits a barrier and part of it passes through](docs/tunneling.gif)
@@ -98,6 +100,7 @@ tunneling/app.js        controls and drawing
 tunneling/physics.js    all the physics, with no page code
 dual-rail/              the same three files for the dual-rail qubit
 course/                 lessons, circuit physics and the design studio
+i18n/                   the language switch, and the Mandarin text for each page
 notebooks/              Python notebooks
 tests/                  physics tests
 docs/                   pictures for this page
