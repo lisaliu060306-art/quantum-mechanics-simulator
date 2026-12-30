@@ -1,6 +1,9 @@
 # Quantum mechanics simulator
 
-Interactive quantum mechanics that runs in your browser. The first simulator is **quantum tunneling**: shape a barrier, send an electron at it, and watch the wave split.
+Interactive quantum mechanics that runs in your browser. Two simulators so far:
+
+- **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
+- **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
 **[Open the live simulator](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/)**
 
@@ -10,7 +13,7 @@ Interactive quantum mechanics that runs in your browser. The first simulator is 
 
 Use the [live page](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/), or keep your own copy: download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
 
-## What you can do
+## Quantum tunneling
 
 ### Send an electron at a wall
 
@@ -30,6 +33,16 @@ Set any focal length or curvature, choose a dome, cylinder or flat plate, pick t
 
 ![Lens controls, simulated reflected beam and a chart of predicted ratios](docs/lens.png)
 
+## Dual-rail qubit
+
+![One photon moving between rail A and rail B, drawn as two coils](docs/cover-dual-rail.png)
+
+- **Swap the photon.** Set the coupling, detuning, phase and loss, and watch both rails and the Bloch sphere.
+- **Catch a loss.** Run 400 qubits and compare hidden errors with and without an erasure check.
+- **Cancel noise.** See why coupled rails stay in step near an avoided crossing.
+- **Correct errors.** Compare hidden and flagged errors in a repetition code.
+- **Write it yourself.** The page explains a short [Python notebook](notebooks/dual-rail-basics.ipynb) cell by cell. You can also [open it in Colab](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/dual-rail-basics.ipynb).
+
 ## How it works
 
 | Part | Method |
@@ -38,6 +51,8 @@ Set any focal length or curvature, choose a dome, cylinder or flat plate, pick t
 | Exact electron transmission | Transfer matrix through each constant region, averaged over the packet's energies |
 | Light in the gap | Exact three-layer solution for s and p polarization |
 | Glass | Sellmeier formulas for N-BK7, fused silica, SF10 and N-SF11 |
+| Dual-rail qubit | Master equation for one excitation in two modes, with loss and phase noise |
+| Erasure check | Exact average over all starting states |
 | Whole beam | Gaussian beam integrated over the gap under the lens |
 
 The electron model is one-dimensional. The light model assumes smooth, clean surfaces and no scattered light.
@@ -47,18 +62,20 @@ The electron model is one-dimensional. The light model assumes smooth, clean sur
 With [Node.js](https://nodejs.org) 18 or later:
 
 ```
-node --test tests/physics.test.js
+node --test
 ```
 
-The tests compare the simulation with the textbook barrier formula, an independent Fresnel calculation and catalogue glass data.
+The tests compare the simulation with the textbook barrier formula, an independent Fresnel calculation and catalogue glass data. They compare the dual-rail model with the Rabi formula, an average over six starting states and the binomial formula.
 
 ## Files
 
 ```
-index.html              opens the simulator
+index.html              front page
 tunneling/index.html    page and styling
 tunneling/app.js        controls and drawing
 tunneling/physics.js    all the physics, with no page code
+dual-rail/              the same three files for the dual-rail qubit
+notebooks/              Python notebook
 tests/                  physics tests
 docs/                   pictures for this page
 ```
@@ -68,5 +85,7 @@ docs/                   pictures for this page
 - Zhu, Yu, Hawley and Roy, [Frustrated total internal reflection: a demonstration and review](https://doi.org/10.1119/1.14514), American Journal of Physics 54, 601 (1986)
 - [Beneath and beyond frustrated total reflection: a practical demonstration](https://arxiv.org/abs/2403.01938) (2024)
 - [Energy–speed relationship of quantum particles challenges Bohmian mechanics](https://doi.org/10.1038/s41586-025-09099-4), Nature 643, 67 (2025), and [a comment disputing it](https://arxiv.org/abs/2508.04756)
+- Chou and colleagues, [A superconducting dual-rail cavity qubit with erasure-detected logical measurements](https://arxiv.org/abs/2307.03169) (2023)
+- Levine and colleagues, [Demonstrating a long-coherence dual-rail erasure qubit using tunable transmons](https://arxiv.org/abs/2307.08737) (2024)
 
 The "Capstone experiment" example uses measurements from a Physics 5CL group project.

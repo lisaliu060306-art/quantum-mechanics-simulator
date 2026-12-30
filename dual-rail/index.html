@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dual-rail qubit lab</title>
+<meta name="claude:search" content="An interactive lesson on dual-rail qubits: one photon shared between two resonators or transmons. Swap it between rails, watch the Bloch sphere, lose it, and see why a lost photon is an error you can catch. Includes avoided crossings, erasure checks, a repetition code and a Python notebook. Dark optics-lab look in plum, ivory and persimmon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&display=swap">
+<style>
+/* One fixed palette, a darkened optics lab: plum-black, ivory and persimmon, so the phase colours carry the light. */
+body{color-scheme:dark;--bg:#140d13;--deep:#0d080c;--panel:#23151f;--ink:#f6ede1;--mute:#c0adb0;--line:#4a3542;--blue:#9ad4d6;--red:#ff8257;--field:#1d1119;--on:#1a0d10;--r:#ff6a63;--g:#4fd07a;--v:#a795ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,6vw,88px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.tint{background:var(--panel);--bg:#23151f;--field:#33202c;--line:#614856}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.8vw,80px);max-width:11em}h2{font-size:clamp(36px,4.8vw,64px)}
+h3{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:.7em 0 0;max-width:66ch}.mute{color:var(--mute);font-size:14px}
+a{color:var(--red);text-underline-offset:3px;text-decoration-thickness:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+button.main{background:var(--red);border-color:var(--red);color:var(--on)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+canvas,svg{display:block;width:100%}
+.stage{position:relative;background:var(--deep)}
+.stage h1{position:absolute;left:max(4vw,16px,(100vw - 1240px)/2);right:16px;top:clamp(24px,4vw,52px);pointer-events:none}
+.first{padding-top:24px}
+#note{min-height:3em;font-size:19px;line-height:1.45}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px 56px;margin-top:32px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.ctl{display:grid;gap:12px;align-content:start}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}label output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 0}
+.nums dt{font-size:14px;color:var(--mute);line-height:1.3}.nums dd{margin:0;font:400 clamp(32px,4.4vw,58px)/1.1 "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums}
+select,input[type=number],textarea{font:16px "Instrument Sans",system-ui,sans-serif;grid-column:1/-1;width:100%;min-height:44px;padding:8px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}textarea{resize:vertical}[hidden]{display:none!important}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+svg text{font:13px "Instrument Sans",system-ui,sans-serif;fill:var(--mute)}svg .ink{fill:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--mute);font-weight:600;line-height:1.25;vertical-align:bottom}
+ul{padding:0;list-style:none;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+@media(max-width:860px){.split,.half,ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){table{font-size:13px}th{font-size:13px}button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:6px max(4vw,16px,(100vw - 1240px)/2);background:var(--deep);font-size:15px}.top a{color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}.top a:first-child{font:400 21px "Instrument Serif",Georgia,serif;color:var(--ink);margin-right:auto}
+#rails{height:clamp(440px,66vh,640px)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px 40px;align-items:center;margin-top:8px}
+#ball{height:300px}@media(min-width:861px){#ball{height:460px}}
+.pair .nums dd{font-size:clamp(30px,3.2vw,44px)}
+.hot{color:var(--red)}
+#seek{margin-top:8px}
+.crowd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:36px}.crowd canvas{margin-top:14px;aspect-ratio:5/3}
+.big{font:400 clamp(44px,6vw,84px)/1 "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums;margin:14px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:20px;font-size:15px}.key span{display:inline-flex;gap:8px;align-items:center}.key i{width:14px;height:14px;border-radius:50%}
+th,td{text-align:left}td:first-child{white-space:nowrap}td{vertical-align:top}
+.cell{margin-top:36px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px 56px;align-items:start}
+pre{margin:0;padding:18px 20px;background:var(--deep);border-radius:12px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace}pre code{font:inherit}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:18px}details p{margin:0 0 16px;color:var(--mute)}
+@media(max-width:860px){.pair,.crowd,.cell{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.crowd{gap:28px}}
+</style></head><body>
+<nav class="top" aria-label="Simulators"><a href="../index.html">Quantum mechanics simulator</a><a href="../tunneling/index.html">Tunneling</a><a href="../dual-rail/index.html" aria-current=page>Dual-rail qubit</a></nav>
+<header class="stage">
+<canvas id="rails" role="img" aria-label="Two rails sharing one photon over time"></canvas>
+<h1>One photon, two places to be</h1>
+</header>
+
+<section class="band first">
+<div class="row" style="margin-top:8px"><button id="play" class="main">Pause</button><button id="again">Restart</button></div>
+<label for="seek" style="margin-top:12px"><span>Time</span><output id="o-seek"></output><input type="range" id="seek" min="0" max="600" step="1"></label>
+<div class="row" id="presets" role="group" aria-label="Examples" style="margin-top:20px"></div>
+<p id="note" aria-live="polite"></p>
+<div class="split">
+<div>
+<div class="pair">
+<div>
+<dl class="nums" style="margin:0"><div><dt>In rail A</dt><dd id="nA"></dd></div><div><dt>In rail B</dt><dd id="nB"></dd></div><div><dt>Lost</dt><dd id="nL" class="hot"></dd></div></dl>
+<p>A dual-rail qubit stores one bit in <em>where</em> a photon is. Photon in A means 0, photon in B means 1, and it can be in both at once. In the picture, a wider coil means a better chance of finding the photon in that rail. Colour is the phase between the rails, and it fades as they fall out of step.</p>
+</div>
+<div><canvas id="ball" role="img" aria-label="Bloch sphere"></canvas></div>
+</div>
+<p class="mute">The sphere shows the qubit given that the photon is still there. Top is rail A, bottom is rail B, and the equator is an equal share with different phases. A point inside the surface has lost some phase.</p>
+</div>
+<div class="ctl" id="cE"><label for="start">Photon starts<select id="start"><option value="A">In rail A</option><option value="B">In rail B</option><option value="plus">In both, in step (+)</option><option value="minus">In both, opposite (−)</option><option value="plusi">In both, a quarter turn ahead (+i)</option><option value="minusi">In both, a quarter turn behind (−i)</option></select></label><div><p class="mute" style="margin:0 0 8px">Set the pulse for your coupling</p><div class="row"><button id="half">Half swap</button><button id="full">Full swap</button><button id="off">Coupling off</button></div></div></div>
+</div>
+</section>
+
+<section class="band tint">
+<h2>A lost photon leaves two empty rails</h2>
+<p>An ordinary qubit that decays looks exactly like a healthy 0, so nobody knows. A dual-rail qubit always holds one photon. If both rails are empty, something went wrong, and you know which qubit it was. That is an <em>erasure</em>. Below, 400 qubits wait, then get checked.</p>
+<div class="row" id="devices" role="group" aria-label="Example devices" style="margin-top:20px"></div>
+<p id="devnote" aria-live="polite"></p>
+<div class="split" style="margin-top:12px">
+<div>
+<div class="crowd" style="margin-top:0">
+<div><h3>Ordinary qubit</h3><p class="big" id="eBare"></p><p class="mute">average hidden error</p><canvas id="dots1" role="img" aria-label="400 ordinary qubits"></canvas></div>
+<div><h3>Dual-rail, after the check</h3><p class="big hot" id="eDual"></p><p class="mute">average hidden error among those kept</p><canvas id="dots2" role="img" aria-label="400 dual-rail qubits"></canvas></div>
+</div>
+<div class="key"><span><i style="background:var(--ink)"></i>Fine</span><span><i style="border:2px solid var(--blue)"></i>Caught and thrown out</span><span><i style="background:var(--red)"></i>Hidden error</span></div>
+<p id="bill"></p>
+<div class="row" style="margin-top:12px"><button id="rerun" class="main">Try another 400</button></div>
+</div>
+<div class="ctl" id="cC"></div>
+</div>
+<div class="scroll" style="margin-top:32px"><table><thead><tr><th>Read both rails</th><th>Meaning</th><th>What you do</th></tr></thead><tbody>
+<tr><td>A full, B empty</td><td>Logical 0</td><td>Keep</td></tr><tr><td>A empty, B full</td><td>Logical 1</td><td>Keep</td></tr><tr><td>Both empty</td><td>The photon was lost</td><td>Flag as an erasure</td></tr><tr><td>Both full</td><td>Extra photon, or a misread</td><td>Flag as an erasure</td></tr></tbody></table></div>
+<p class="mute">The table is a final measurement, which reads each rail and ends the qubit. A check in the middle of a calculation must ask only "is there a photon at all?" and never "in which rail?", because learning the rail would destroy the superposition.</p>
+</section>
+
+<section class="band">
+<h2>Couple the rails and noise mostly cancels</h2>
+<p>Some designs, such as pairs of transmons, leave the coupling on. The two energies then repel instead of crossing. At the closest point the curves are flat, so a small wobble in one rail's frequency barely moves the gap, and the qubit's phase survives.</p>
+<div class="split">
+<div>
+<svg id="cross" height="340" role="img" aria-label="Avoided crossing of the two one-photon energies"></svg>
+<p class="mute">Dashed: the energies without coupling. Shaded: how far slow noise pushes the detuning. Move over the chart to read the gap.</p>
+<dl class="nums"><div><dt>One transmon alone keeps phase for</dt><dd id="t2a"></dd></div><div><dt>The coupled pair keeps it for</dt><dd id="t2b" class="hot"></dd></div><div><dt>Gap moves, per MHz of detuning</dt><dd id="slope"></dd></div></dl>
+<p class="mute">Only slow frequency noise is included, so the pair's time is a ceiling. Real devices meet other limits first: a 2024 transmon experiment measured 0.54 to 1.25 ms, depending on how many echo pulses were used.</p>
+</div>
+<div class="ctl" id="cX"></div>
+</div>
+</section>
+
+<section class="band tint">
+<h2>Knowing where it broke is worth a lot</h2>
+<p>Error correction spreads one bit over many qubits. With hidden flips, you need a majority to be right. With flagged losses, you drop the broken ones, and a single survivor is enough. Try the simplest code, which copies the bit <em>n</em> times.</p>
+<div class="split">
+<div><svg id="code" height="340" role="img" aria-label="Chance the code fails against chance one qubit fails"></svg>
+<dl class="nums"><div><dt>All errors hidden</dt><dd id="fH"></dd></div><div><dt>Your mix</dt><dd id="fM" class="hot"></dd></div><div><dt>All errors flagged</dt><dd id="fE"></dd></div></dl>
+<p class="mute">This code protects against flips only, and assumes perfect checks. Full quantum codes also handle phase errors. The rule carries over: a code of distance d can always repair d − 1 flagged errors, but only (d − 1)/2 hidden ones, rounded down.</p></div>
+<div class="ctl" id="cR"></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Do it yourself in a notebook</h2>
+<p>A file ending in <code>.ipynb</code> is a Jupyter notebook: text, code and results in one page, split into cells. You run cells from top to bottom, because each one uses names made by the cells above. Here is the whole model in five.</p>
+<div class="row" style="margin-top:20px"><a id="colab" href="https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/dual-rail-basics.ipynb">Open this notebook in Colab</a></div>
+<div id="cells"></div>
+</section>
+
+<section class="band tint">
+<h2>Check yourself</h2>
+<div id="quiz" style="margin-top:20px"></div>
+</section>
+
+<section class="band">
+<h2>Where to read next</h2>
+<ul>
+<li><h3><a href="https://arxiv.org/abs/2307.03169">A superconducting dual-rail cavity qubit</a></h3><p>Chou and colleagues, 2023. The photon lives in two microwave cavities. Losing it is by far the most common error, and over 99% of losses are caught.</p></li>
+<li><h3><a href="https://arxiv.org/abs/2307.08737">A long-coherence dual-rail qubit from tunable transmons</a></h3><p>Levine and colleagues, 2024. The coupled-pair design from the avoided-crossing section, with checks in the middle of a calculation.</p></li>
+<li><h3><a href="https://arxiv.org/abs/2503.10935">Entangling gates that keep errors detectable</a></h3><p>Mehta and colleagues, 2025. A two-qubit gate of about 500 ns, with under 0.1% error left after detection.</p></li>
+<li><h3><a href="https://arxiv.org/abs/2604.16292">Fast erasure checks with matched readout</a></h3><p>Hung and colleagues, 2026. One resonator watches both transmons equally, so it sees "empty" without learning which rail. A check takes 384 ns.</p></li>
+</ul>
+<p class="mute" style="margin-top:28px">How it works: the moving picture solves the master equation for one excitation in two modes, with loss from each rail and phase noise between them. It leaves out heating, leakage to higher levels and errors in the control pulses. The 400-qubit experiment draws from exact averages over all starting states. The ordinary qubit has the same average loss time and phase noise.</p>
+</section>
+<script src="physics.js"></script>
+<script src="app.js"></script>
+</body></html>
