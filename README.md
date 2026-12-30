@@ -1,7 +1,8 @@
 # Quantum mechanics simulator
 
-Interactive quantum mechanics that runs in your browser. Two simulators so far:
+Interactive quantum mechanics that runs in your browser. One course and two simulators:
 
+- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: fourteen classes, a guide to research notebooks, and a studio where you design a dual-rail chip.
 - **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
 - **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
@@ -12,6 +13,20 @@ Interactive quantum mechanics that runs in your browser. Two simulators so far:
 ## Run it
 
 Use the [live page](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/), or keep your own copy: download the repository (green **Code** button, then **Download ZIP**), unzip it, and open `index.html` in a browser. There is nothing to install. Fonts load from Google Fonts, and the page falls back to system fonts when you are offline.
+
+## The course
+
+![Layout of a dual-rail chip with two islands, a folded resonator and a feed line](docs/cover-course.png)
+
+It starts from school algebra. Each class has something to play with, a short explanation, Python with its output, a task with a solution, and three questions that check your answer.
+
+1. **The language of quantum**: waves, qubits, gates, energy
+2. **Building a qubit**: LC circuit, Josephson junction, transmon, tuning with flux
+3. **Connecting the parts**: coupling, microwave wires, readout
+4. **Making it work**: loss, control pulses, the dual-rail chip
+5. **On your own**: read a research notebook, then design a chip that meets nine targets
+
+Do the tasks in the [course notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/course.ipynb). The [chip notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/design-your-chip.ipynb) turns your design into a GDS layout file. The design comes from circuit formulas, so a field solver must check it before anyone makes it.
 
 ## Quantum tunneling
 
@@ -53,6 +68,9 @@ Set any focal length or curvature, choose a dome, cylinder or flat plate, pick t
 | Glass | Sellmeier formulas for N-BK7, fused silica, SF10 and N-SF11 |
 | Dual-rail qubit | Master equation for one excitation in two modes, with loss and phase noise |
 | Erasure check | Exact average over all starting states |
+| Transmon levels | Charge-basis matrix, solved exactly |
+| Coupled transmons | Full capacitance matrix, then the levels of both rails and the resonator together |
+| Microwave line | Conformal mapping for a coplanar waveguide |
 | Whole beam | Gaussian beam integrated over the gap under the lens |
 
 The electron model is one-dimensional. The light model assumes smooth, clean surfaces and no scattered light.
@@ -65,7 +83,7 @@ With [Node.js](https://nodejs.org) 18 or later:
 node --test
 ```
 
-The tests compare the simulation with the textbook barrier formula, an independent Fresnel calculation and catalogue glass data. They compare the dual-rail model with the Rabi formula, an average over six starting states and the binomial formula.
+The tests compare the simulation with the textbook barrier formula, an independent Fresnel calculation and catalogue glass data. They compare the dual-rail model with the Rabi formula, an average over six starting states and the binomial formula. They check the course's transmon, waveguide, resonator length and design targets.
 
 ## Files
 
@@ -75,7 +93,8 @@ tunneling/index.html    page and styling
 tunneling/app.js        controls and drawing
 tunneling/physics.js    all the physics, with no page code
 dual-rail/              the same three files for the dual-rail qubit
-notebooks/              Python notebook
+course/                 lessons, circuit physics and the design studio
+notebooks/              Python notebooks
 tests/                  physics tests
 docs/                   pictures for this page
 ```

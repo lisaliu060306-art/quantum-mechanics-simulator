@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Quantum chip course</title>
+<meta name="description" content="A free course from complex numbers to designing a superconducting dual-rail qubit chip, with a lab, Python code and checked exercises in every class.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&display=swap">
+<style>
+/* One fixed palette, a darkened optics lab: plum-black, ivory and persimmon, so the phase colours carry the light. */
+body{color-scheme:dark;--bg:#140d13;--deep:#0d080c;--panel:#23151f;--ink:#f6ede1;--mute:#c0adb0;--line:#4a3542;--blue:#9ad4d6;--red:#ff8257;--field:#1d1119;--on:#1a0d10;--r:#ff6a63;--g:#4fd07a;--v:#a795ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,6vw,88px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.tint{background:var(--panel);--bg:#23151f;--field:#33202c;--line:#614856}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.8vw,80px);max-width:11em}h2{font-size:clamp(36px,4.8vw,64px)}
+h3{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+p{margin:.7em 0 0;max-width:66ch}.mute{color:var(--mute);font-size:14px}
+a{color:var(--red);text-underline-offset:3px;text-decoration-thickness:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+button.main{background:var(--red);border-color:var(--red);color:var(--on)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+canvas,svg{display:block;width:100%}
+.stage{position:relative;background:var(--deep)}
+.stage h1{position:absolute;left:max(4vw,16px,(100vw - 1240px)/2);right:16px;top:clamp(24px,4vw,52px);pointer-events:none}
+.first{padding-top:24px}
+#note{min-height:3em;font-size:19px;line-height:1.45}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px 56px;margin-top:32px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:40px}
+.ctl{display:grid;gap:12px;align-content:start}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}label output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--red);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 0}
+.nums dt{font-size:14px;color:var(--mute);line-height:1.3}.nums dd{margin:0;font:400 clamp(32px,4.4vw,58px)/1.1 "Instrument Serif",Georgia,serif;font-variant-numeric:tabular-nums}
+select,input[type=number],input[type=text],textarea{font:16px "Instrument Sans",system-ui,sans-serif;grid-column:1/-1;width:100%;min-height:44px;padding:8px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}textarea{resize:vertical}[hidden]{display:none!important}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+svg text{font:13px "Instrument Sans",system-ui,sans-serif;fill:var(--mute)}svg .ink{fill:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--mute);font-weight:600;line-height:1.25;vertical-align:bottom}
+ul{padding:0;list-style:none;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
+@media(max-width:860px){.split,.half,ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){table{font-size:13px}th{font-size:13px}button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:6px max(4vw,16px,(100vw - 1240px)/2);background:var(--deep);font-size:15px}.top a{color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}.top a:first-child{font:400 21px "Instrument Serif",Georgia,serif;color:var(--ink);margin-right:auto}
+.hot{color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:20px;font-size:15px}.key span{display:inline-flex;gap:8px;align-items:center}.key i{width:14px;height:14px;border-radius:50%}
+th,td{text-align:left}td:first-child{white-space:nowrap}td{vertical-align:top}
+pre{margin:0;padding:18px 20px;background:var(--deep);border-radius:12px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace}pre code{font:inherit}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:18px}details p{margin:0 0 16px;color:var(--mute)}
+body{--metal:#b9a6a0;--etch:#1d1119}
+.hero{background:var(--deep)}.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 56px;align-items:center;max-width:1240px;margin:auto;padding:clamp(28px,4vw,56px) 0}
+.hero{padding-inline:max(4vw,16px)}.hero h1{font-size:clamp(40px,5vw,72px)}.hero p{font-size:18px}
+.chip{width:100%;border-radius:14px}.chip text{font:400 46px "Instrument Serif",Georgia,serif;fill:#140d13}
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 56px;margin-top:36px}
+ol{list-style:none;padding:0;margin:14px 0 0}ol a{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}ol a:hover{color:var(--red)}ol a span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}ol a span:last-child{font-size:14px;color:var(--mute)}
+.idea p{font-size:18px}.idea>p{padding-right:max(0px,calc(100% - 42em))}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px 56px;margin-top:28px}
+.lab .nums{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.nums dd{font-size:clamp(28px,3vw,42px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin:10px 0 0}.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{width:20px;height:0;border-top:3px solid}.legend i.d{border-top-style:dashed}
+.code{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 56px;margin-top:24px;align-items:start}
+.q{padding:22px 0;border-bottom:1px solid var(--line)}.q p{font-size:18px;margin:0 0 12px}.q form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.q input{width:170px;margin:0}.q output{flex-basis:100%;min-height:1.6em;color:var(--mute)}.q output b{color:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:44px}
+a.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}a.btn:hover{border-color:var(--ink)}a.btn.main{background:var(--red);border-color:var(--red);color:var(--on)}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px 56px;margin-top:28px}
+.t{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.t b{font-weight:600}.t .v{text-align:right;font-variant-numeric:tabular-nums}.t p{grid-column:2/-1;margin:2px 0 0;font-size:15px;color:var(--mute)}.t i{font-style:normal;font-weight:600}.t.no i{color:var(--red)}
+dl.words{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0 28px;margin:20px 0 0}dl.words dt,dl.words dd{padding:12px 0;border-bottom:1px solid var(--line);margin:0}dl.words dt{font:15px ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:860px){.hero .in,.plan,.lab,.code,.studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){dl.words{grid-template-columns:minmax(0,1fr)}dl.words dt{border:0;padding-bottom:0}.t{grid-template-columns:22px minmax(0,1fr)}.t .v{grid-column:2;text-align:left}}
+</style></head><body>
+<nav class="top" aria-label="Simulators"><a href="../index.html">Quantum mechanics simulator</a><a href="../course/index.html" aria-current=page>Course</a><a href="../tunneling/index.html">Tunneling</a><a href="../dual-rail/index.html">Dual-rail qubit</a></nav>
+<main id="page"></main>
+<script src="physics.js"></script>
+<script src="lessons.js"></script>
+<script src="outputs.js"></script>
+<script src="studio.js"></script>
+<script src="app.js"></script>
+</body></html>

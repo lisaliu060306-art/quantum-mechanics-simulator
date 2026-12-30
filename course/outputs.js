@@ -1,0 +1,60 @@
+'use strict';
+// What each class's code cell and solution print. Written by the notebook build.
+const OUTPUTS = [
+ [
+  "total amplitude: (0.75+0.433j)\nprobability:     0.75",
+  "180 degrees: 0.0\n90 degrees: 0.5"
+ ],
+ [
+  "chance of 1:        0.25\ncounted in 100:     23",
+  "100 shots: 0.2\n1000 shots: 0.238\n10000 shots: 0.2497"
+ ],
+ [
+  "X on 0:      [0 1]\nH, Z, H on 0: [-0.  1.]\ntwo qubits:  [0.707 0.707 0.    0.   ]",
+  "amplitudes of 00, 01, 10, 11: [0.707 0.    0.    0.707]"
+ ],
+ [
+  "0 ns, chance of 1: 0.0\n25 ns, chance of 1: 0.5\n50 ns, chance of 1: 1.0\nheat excites a 5 GHz qubit at 20 mK with chance 6.2e-06",
+  "highest chance of 1: 0.5"
+ ],
+ [
+  "frequency: 5.033 GHz\nlevels: [ 2.52  7.55 12.58 17.62 22.65]\nsteps:  [5.03 5.03 5.03 5.03]",
+  "L = 10.13 nH"
+ ],
+ [
+  "Ic = 33.3 nA\nEJ/h = 16.52 GHz\nLJ = 9.89 nH",
+  "6 kOhm: EJ/h = 23.41 GHz\n8 kOhm: EJ/h = 17.56 GHz\n10 kOhm: EJ/h = 14.04 GHz"
+ ],
+ [
+  "EC/h = 0.228 GHz,  EJ/EC = 72.5\nf01 = 5.249 GHz,  anharmonicity = -254 MHz\nquick formula: 5.26 GHz",
+  "best capacitance: 94 fF"
+ ],
+ [
+  "flux 0.0: 5.159 GHz, slope   0.00 GHz per flux quantum\nflux 0.1: 5.025 GHz, slope  -2.69 GHz per flux quantum\nflux 0.2: 4.616 GHz, slope  -5.55 GHz per flux quantum\nflux 0.3: 3.898 GHz, slope  -8.97 GHz per flux quantum",
+  "starts at 5.159 GHz, reaches 5.0 GHz at flux 0.109"
+ ],
+ [
+  "EC matrix:\n [[0.2229 0.0077]\n [0.0077 0.2229]]\ng = 93.6 MHz,  swap = 2.67 ns",
+  "simple estimate: 89.7 MHz"
+ ],
+ [
+  "10 um strip, 6 um gap: 50.9 ohm\n7 GHz resonator: 4.291 mm",
+  "gap: 8.44 um"
+ ],
+ [
+  "shift between 0 and 1: 1.08 MHz\nshift / linewidth:     1.08\nphoton limit:          100",
+  "g = 76.9 MHz"
+ ],
+ [
+  "material    63.7 us\nPurcell     63.7 us\nT1          31.8 us\nT2          38.9 us",
+  "T1 goes from 31.8 to 45.8 us"
+ ],
+ [
+  "plain leak: 1.9e-03\nDRAG leak: 5.1e-06",
+  "8 ns leak: 1.9e-03\n12 ns leak: 2.1e-04\n16 ns leak: 6.6e-05"
+ ],
+ [
+  "gap between the states: 174.6 MHz\nresonator, pair empty:  7.00536 GHz\nshift, lower state: -0.677 MHz\nshift, upper state: -0.682 MHz",
+  "gap moves by 0.278 MHz for a 10.0 MHz mismatch"
+ ]
+];

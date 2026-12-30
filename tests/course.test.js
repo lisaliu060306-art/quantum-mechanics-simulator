@@ -1,0 +1,29 @@
+// Run with: node --test
+const test = require('node:test'), assert = require('node:assert'), vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+// Load the course files the way the page does, sharing one global scope.
+const box = vm.createContext({ console });
+for (const f of ['physics', 'lessons', 'studio']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
+const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS })', box);
+const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `got ${a}, expected ${b}`);
+
+test('a transmon in the EJ >> EC limit follows sqrt(8 EJ EC) - EC', () => {
+  const EC = 0.2, EJ = 40, t = X.transmon(EJ, EC);
+  near(t.f, Math.sqrt(8 * EJ * EC) - EC, 0.02);
+  assert.ok(t.a < -EC && t.a > -1.3 * EC, `anharmonicity ${t.a}`);
+});
+test('a 10 um strip with 6 um gaps on silicon is close to 50 ohm', () => near(X.cpwZ(10, 6), 50.9, 0.2));
+test('the example design passes all nine targets and the starting one does not', () => {
+  const count = p => X.judge(p, X.design(p)).filter(r => r[2]).length;
+  assert.equal(count(X.GOOD_DESIGN), 9);
+  assert.equal(count(X.START_DESIGN), 4);
+});
+test('identical rails split by about twice their coupling, and give matched readout shifts', () => {
+  const d = X.design(X.GOOD_DESIGN);
+  near(d.split / (2 * Math.abs(d.g)), 1, 0.05); // the resonator pulls the upper state down a little
+  near(d.shiftL / d.shiftH, 1, 0.02);
+});
+test('the folded resonator is drawn at its true length', () => { for (const L of [3.5, 4.172, 5.5]) near(X.meander(L).len, L * 1000, 1e-6); });
+test('every class has three questions with a finite answer', () => {
+  assert.equal(X.LESSONS.length, 14);
+  for (const l of X.LESSONS) { assert.equal(l.quiz.length, 3); for (const q of l.quiz) assert.ok(Number.isFinite(+q[1]()), q[0]); }
+});
