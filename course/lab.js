@@ -115,9 +115,18 @@ ${w('M508 132H570V200H524M570 166H640V176', 2)}${cap(504, 132, 1)}<path d="M500 
 ${t(56, 169, '50 Ω', 'start')}${t(116, 46, `${p.Cc} fF`)}${t(336, 46, `${p.Cg} fF`)}${t(178, 208, `${Math.round(lineC(p.fr, p.half))} fF`, 'end')}${t(272, 154, `${f2(lineL(p.fr, p.half))} nH`, 'start')}${t(388, 208, `${p.C1} fF`, 'end')}${t(504, 112, `${p.CJ} fF`)}${t(512, 226, `${p.LJ} nH`)}${t(656, 208, `${p.C2} fF`, 'start')}
 ${t(40, 24, 'Feed line', 'middle', 'class="ink"')}${t(220, 24, 'Resonator', 'middle', 'class="ink"')}${t(420, 24, 'Island 1', 'middle', 'class="ink"')}${t(600, 150, 'Island 2', 'start', 'class="ink"')}${t(512, 246, 'junction')}</svg>`;
 }
+// Multiple-choice questions, shared with the layout class
+const mcHtml = (quiz, k) => quiz[k].map(([q, a], n) => `<fieldset class="mc" data-q="${k}-${n}"><legend>${q}</legend>${a.map((t, j) => `<button data-a="${j}" aria-pressed="false">${t}</button>`).join('')}<p aria-live="polite"></p></fieldset>`).join('');
+function wireMc(root, quiz, name) {
+  root.querySelectorAll('.mc').forEach(fs => {
+    const [k, n] = fs.dataset.q.split('-'), [, , right, why] = quiz[k][n], id = name + '-' + fs.dataset.q, all = fs.querySelectorAll('button');
+    const pick = j => { all.forEach((b, m) => b.setAttribute('aria-pressed', m === j)); fs.querySelector('p').innerHTML = j === right ? `<b>Right.</b> ${sub(why)}` : 'Not that one. Try again.'; if (j === right) { saved.right[id] = 1; keep(); } };
+    all.forEach((b, j) => { b.onclick = () => pick(j); }); if (saved.right[id]) pick(right);
+  });
+}
 function circuitLab() {
   const i = LESSONS.length, P = saved.lab = { ...LAB_START, ...saved.lab }, S = { N: 8, order: 10, hits: [], hot: -1 };
-  const quiz = k => LAB_QUIZ[k].map(([q, a], n) => `<fieldset class="mc" data-q="${k}-${n}"><legend>${q}</legend>${a.map((t, j) => `<button data-a="${j}" aria-pressed="false">${t}</button>`).join('')}<p aria-live="polite"></p></fieldset>`).join('');
+  const quiz = k => mcHtml(LAB_QUIZ, k);
   const cell = (n, label) => `<div class="pycell"><h3>In Python</h3><p>${label}</p>${cellHtml({ key: 'lab-' + n, space: 'lab', before: LAB_CODE.slice(0, n).map((c, j) => ['lab-' + j, c]), code: LAB_CODE[n], out: LAB_OUT[n], label: 'Python for this step' })}</div>`;
   const slide = (id, n, a, b, st, u) => `<label for="l-${id}"><span>${n}</span><output data-o="${id}"></output><input type="range" id="l-${id}" data-k="${id}" min="${a}" max="${b}" step="${st}" data-u="${u}"></label>`;
   const row = (n, t) => `<button class="wire" data-n="${n}"><code>${t}</code></button>`;
@@ -165,7 +174,7 @@ function circuitLab() {
   el.onclick = e => { const f = el._back(e.clientX - el.getBoundingClientRect().left), k = Math.abs(f - M[0].f) < Math.abs(f - M[1].f) ? 0 : 1; if (Math.abs(f - M[k].f) < 0.18) { if (!S.hits.includes(k)) S.hits.push(k); S.miss = ''; } else S.miss = 'Not there. Look for the line passing zero from below.'; sync(); };
   $('show').onclick = () => { S.hits = [0, 1]; sync(); };
   $('again').onclick = () => { Object.assign(P, LAB_START); sync(); }; $('good').onclick = () => { Object.assign(P, LAB_START, LAB_ANSWER); sync(); };
-  lab.querySelectorAll('.mc').forEach(fs => { const [k, n] = fs.dataset.q.split('-'), [, , right, why] = LAB_QUIZ[k][n], id = 'lab-' + fs.dataset.q, pick = j => { fs.querySelectorAll('button').forEach((b, m) => b.setAttribute('aria-pressed', m === j)); fs.querySelector('p').innerHTML = j === right ? `<b>Right.</b> ${sub(why)}` : 'Not that one. Try again.'; if (j === right) { saved.right[id] = 1; keep(); } }; fs.querySelectorAll('button').forEach((b, j) => { b.onclick = () => pick(j); }); if (saved.right[id]) pick(right); });
+  wireMc(lab, LAB_QUIZ, 'lab');
   wireCells(lab); sync();
 }
 if (typeof module !== 'undefined') module.exports = { LAB_CODE };

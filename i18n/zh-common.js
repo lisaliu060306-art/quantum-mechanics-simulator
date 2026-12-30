@@ -4,7 +4,7 @@
   'Quantum mechanics simulator': '量子力学模拟器',
   'Quantum mechanics you can push around': '亲手玩转量子力学',
   'Design a quantum chip, starting from zero': '从零设计量子芯片',
-  'Nineteen classes and a design studio. Each class has something to play with, Python that runs on the page, and questions that check your answer.': '十九节课，外加一间设计工作室。每节课都有可以动手的实验、直接在网页上运行的 Python，以及会自动批改的练习题。',
+  'Twenty classes and a design studio. Each class has something to play with, Python that runs on the page, and questions that check your answer.': '二十节课，外加一间设计工作室。每节课都有可以动手的实验、直接在网页上运行的 Python，以及会自动批改的练习题。',
   'Tunneling': '量子隧穿',
   'Send an electron or a beam of light at a wall it should not be able to cross, and see how much gets through.': '把一个电子或一束光射向一堵它本不该穿过的墙，看看有多少能过去。',
   'Dual-rail qubit': '双轨量子比特',

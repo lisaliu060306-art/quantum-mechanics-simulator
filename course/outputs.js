@@ -79,3 +79,9 @@ const LAB_OUT = [
  "qubit      Q =   5985666, lifetime  182.101 us\nresonator  Q =      6851, lifetime    0.159 us",
  "anharmonicity   205.42 MHz, goal   240 not yet\nshift             1.01 MHz, goal   1.5 not yet\nlinewidth         1.00 MHz, goal   1.5 not yet"
 ];
+// The same for the layout class.
+const LAYOUT_OUT = [
+ "3 runs: 1151 um wide, 390 um tall, length 4300 um\n5 runs: 716 um wide, 550 um tall, length 4300 um\n7 runs: 513 um wide, 710 um tall, length 4300 um",
+ " 7 nH: area 0.094 um2, overlap 0.296 um, draw 0.287 um\n 9 nH: area 0.073 um2, overlap 0.296 um, draw 0.217 um\n11 nH: area 0.060 um2, overlap 0.296 um, draw 0.172 um",
+ "170 bytes, starting 00 06 00 02 02 58"
+];

@@ -2,7 +2,7 @@
 
 Interactive quantum mechanics that runs in your browser. One course and two simulators:
 
-- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: seventeen classes, a circuit lab, a guide to research notebooks, and a studio where you design a dual-rail chip.
+- **[Design a quantum chip, starting from zero](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/)**: seventeen classes, a circuit lab, a guide to research notebooks, a layout class, and a studio where you design a dual-rail chip.
 - **[Quantum tunneling](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/tunneling/)**: shape a barrier, send an electron at it, and watch the wave split.
 - **[Dual-rail qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/dual-rail/)**: share one photon between two rails, lose it, and see why that error can be caught.
 
@@ -27,9 +27,9 @@ It starts from school algebra. Each class has something to play with, a short ex
 3. **Connecting the parts**: coupling, microwave wires, readout
 4. **Making it work**: loss, control pulses, the dual-rail chip
 5. **From drawing to energy levels**: where to couple, ports and admittance, the black-box method, and the circuit lab
-6. **On your own**: read a research notebook, then design a chip that meets nine targets
+6. **On your own**: read a research notebook, draw a chip and save it as a layout file, then design a chip that meets nine targets
 
-The Python runs in your browser, so you can change it and see the result with nothing to install. Class 18, [From a circuit to a qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/#circuit), puts the whole design method in one lab and ends with a design challenge.
+The Python runs in your browser, so you can change it and see the result with nothing to install. Class 18, [From a circuit to a qubit](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/#circuit), puts the whole design method in one lab and ends with a design challenge. Class 20, [Draw the chip](https://lisaliu060306-art.github.io/quantum-mechanics-simulator/course/#layout), turns a circuit into shapes, checks them, and saves a GDS file you can open in KLayout.
 
 If you prefer Colab, use the [course notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/course.ipynb). The [chip notebook](https://colab.research.google.com/github/lisaliu060306-art/quantum-mechanics-simulator/blob/main/notebooks/design-your-chip.ipynb) turns your design into a GDS layout file. The design comes from circuit formulas, so a field solver must check it before anyone makes it.
 

@@ -1,9 +1,9 @@
 // Run with: node --test
 const test = require('node:test'), assert = require('node:assert'), vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
 // Load the course files the way the page does, sharing one global scope.
-const box = vm.createContext({ console });
-for (const f of ['physics', 'lessons', 'studio', 'lab']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
-const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS, lcFreq, lineC, lineL, admittance, modes, blackBox, floatModes, floatAdmittance, LAB_START, LAB_ANSWER, LAB_GOALS })', box);
+const box = vm.createContext({ console, TextEncoder });
+for (const f of ['physics', 'lessons', 'studio', 'lab', 'layout']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../course', f + '.js'), 'utf8'), box);
+const X = vm.runInContext('({ ejOf, icOf, transmon, cpwZ, quarter, design, judge, meander, START_DESIGN, GOOD_DESIGN, LESSONS, lcFreq, lineC, lineL, admittance, modes, blackBox, floatModes, floatAdmittance, LAB_START, LAB_ANSWER, LAB_GOALS, LAYOUT_START, LAYOUT_ANSWER, layoutOf, layoutChecks, junctionOf, gdsBytes, smooth })', box);
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `got ${a}, expected ${b}`);
 
 test('a transmon in the EJ >> EC limit follows sqrt(8 EJ EC) - EC', () => {
@@ -48,4 +48,19 @@ test('a floating qubit gives the levels of an independent NumPy calculation', ()
 test('the circuit lab starts with no goal met, and its answer meets all three', () => {
   const met = p => X.LAB_GOALS.filter(g => Math.abs(g[3](X.blackBox(p, 8, 10, 3)) / g[2] - 1) < 0.05).length;
   assert.equal(met(X.LAB_START), 0); assert.equal(met({ ...X.LAB_START, ...X.LAB_ANSWER }), 3);
+});
+test('the layout answer passes all eight checks and the starting chip fails all eight', () => {
+  const pass = p => X.layoutChecks(p, X.layoutOf(p)).filter(r => r[2]).length;
+  assert.equal(pass(X.LAYOUT_ANSWER), 8); assert.equal(pass(X.LAYOUT_START), 0);
+});
+test('the resonator in the layout has the length that was asked for', () => {
+  const { path } = X.layoutOf(X.LAYOUT_ANSWER); let sum = 60; // the first 60 um stand inside the pocket
+  for (let i = 1; i < path.length; i++) sum += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  near(sum, 4300, 5);
+});
+test('a junction under a 0.5 um bridge at 25 degrees comes out near 9 nH', () => near(X.junctionOf(X.LAYOUT_ANSWER).LJ, 9, 0.2));
+test('the GDS file is made of whole records and ends properly', () => {
+  const L = X.layoutOf(X.LAYOUT_ANSWER), b = X.gdsBytes({ etch: L.shapes.etch }), v = new DataView(b.buffer); let at = 0, shapes = 0, last;
+  while (at < b.length) { const n = v.getUint16(at); assert.ok(n >= 4 && n % 2 === 0); last = v.getUint16(at + 2); if (last === 0x0800) shapes++; at += n; }
+  assert.equal(at, b.length); assert.equal(last, 0x0400); assert.equal(shapes, L.shapes.etch.length);
 });
